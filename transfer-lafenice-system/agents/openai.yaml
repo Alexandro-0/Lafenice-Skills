@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transfer LaFenice System"
+  short_description: "Export system snapshots and restore fresh environments"
+  default_prompt: "Use $transfer-lafenice-system to export my LaFenice system without application data and verify restoration in an isolated new environment."

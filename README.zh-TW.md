@@ -16,6 +16,7 @@
 - 整合選單、語系、角色、App Env、排程、PWA 與 RTSP 媒體功能。
 - 驗證部署結果、匯出 Plugin 封裝，或在環境之間匯入與轉移。
 - 說明 LaFenice 核心架構，或維護同一 Docker host 上的獨立部署實例。
+- 匯出整套系統程式碼、Plugins 與設定，不含應用程式資料，並在全新獨立環境驗證還原。
 
 這裡的 **skill** 是 Agent 的工作指引；**LaFenice Plugin** 是部署在平台上的業務功能封裝。下載這份 repository 不會安裝 LaFenice 伺服器，也不會自動把範例 Plugin 匯入你的環境。
 
@@ -118,6 +119,8 @@ Code Registry、MDC 與 MongoDB 的關係，以及 Core / Plugin 的分工。
 
 ## Skills 一覽
 
+整套系統移轉請使用 `$transfer-lafenice-system`：匯出來源、檢查封裝，再還原到全新環境。網頁操作僅限 `super`／`ai`，網頁匯入頁只檢查封裝；實際還原使用具備目標資料庫存取權的離線 Core CLI。預設保留最新／目前與被引用版本，完整歷史可另選。
+
 ### 規劃與核心開發
 
 | Skill | 適用工作 |
@@ -149,6 +152,7 @@ Code Registry、MDC 與 MongoDB 的關係，以及 Core / Plugin 的分工。
 
 | Skill | 適用工作 |
 | --- | --- |
+| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | 匯出／檢查不含應用資料的系統快照；將 Core source、全部 Registry 模組、Plugins 與系統設定還原到全新環境，並進行隔離驗證。 |
 | [`explain-lafenice-architecture`](explain-lafenice-architecture/SKILL.md) | 架構導覽、元件責任、資料流與 Core / Plugin 邊界說明。 |
 | [`install-lafenice`](install-lafenice/SKILL.md) | 下載最新 ZIP，依客戶自訂名稱安裝或更新，沿用登記的正式設定與資料。 |
 | [`manage-custom-containers`](manage-custom-containers/SKILL.md) | 在既有實例建立、更新與移除自訂容器，匯入匯出 Compose，並唯讀查詢機器與容器狀態。 |

@@ -16,6 +16,7 @@ This repository contains skills for Codex, together with API and runtime referen
 - Integrate menus, localization, roles, App Env, schedulers, PWA features, and RTSP media.
 - Verify deployed behavior, export Plugin packages, and import or transfer them between environments.
 - Understand LaFenice's core architecture or maintain isolated deployments on the same Docker host.
+- Export whole-system code, Plugins, and configuration without application data, and verify restoration in a fresh isolated environment.
 
 A **skill** provides working instructions for an agent. A **LaFenice Plugin** packages business functionality deployed on the platform. Downloading this repository does not install a LaFenice server or automatically import the example Plugin.
 
@@ -117,6 +118,8 @@ Code Registry, MDC, and MongoDB work together, and how Core and Plugins divide r
 
 ## Skills catalog
 
+For whole-system migration, use `$transfer-lafenice-system`: export the source, inspect the snapshot, and restore only into a fresh environment. Web operations require `super` or `ai`; the web import tab only inspects packages. Applying a restore uses the offline Core CLI with destination database access. Default exports keep latest/current and referenced versions; full history is optional.
+
 ### Planning and core development
 
 | Skill | Use it for |
@@ -147,6 +150,7 @@ Code Registry, MDC, and MongoDB work together, and how Core and Plugins divide r
 
 | Skill | Use it for |
 | --- | --- |
+| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | Export and inspect system snapshots without application data; restore Core source, all Registry modules, Plugins, and system settings into a fresh environment, with isolated verification. |
 | [`explain-lafenice-architecture`](explain-lafenice-architecture/SKILL.md) | Explain architecture, component responsibilities, data flows, and the Core / Plugin boundary. |
 | [`manage-plugin-users`](manage-plugin-users/SKILL.md) | API registration, custom-profile user maintenance UI, and optional super-granted tenant-scoped account management for custom App Shell roles. |
 | [`install-lafenice`](install-lafenice/SKILL.md) | Download the latest ZIP; install or upgrade a customer-named instance using its registered settings and data. |
