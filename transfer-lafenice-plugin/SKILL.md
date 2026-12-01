@@ -15,25 +15,25 @@ For transfers, verify each environment separately and keep credentials separate.
 
 ## Read the package contract
 
-Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive. Use `scripts/inspect_plugin_archive.py` to inspect a local archive without extracting it into the workspace.
+Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive, especially its self-contained import request contract and examples. Use `scripts/inspect_plugin_archive.py` for standard `.tar.gz` / `.tgz` archives without extracting them. This helper does not decrypt `.lfxplugin`; use the authorized target's read-only import preview to validate encrypted packages and report that local payload inspection was not performed.
 
 ## Export workflow
 
 1. Confirm `plugin.name`, semantic/version string, and `source_plugin` identity.
 2. Query candidates separately for `collections`, `code`, `menu`, `roles`, `language_pack`, `schedulers`, and `app_env`.
 3. Select explicit keys/ids. Do not assume the package name filters candidates. For menu export, explicitly select the plugin category and every owned leaf route key, then compare preview menu count with the expected flattened node count; selecting only the parent is not sufficient evidence.
-4. Default App Env to `value_mode: "redacted"`; include plain values only with explicit authorization and after confirming portability.
+4. Default this workflow to App Env `value_mode: "redacted"` unless distributing configured export defaults is authorized. Use `value_mode: "export_default"` for those defaults; current Core never exports live values, even with legacy `plain`. See the contract for destination value preservation and older-version differences.
 5. Call `/plugin-export/preview`. Compare counts with the selection and classify every dependency warning. Any unexpected warning blocks download. An exact, understood warning set may be explicitly accepted only after the evidence checks in the package contract pass and the acceptance reason is recorded in the requirements document; preview warnings are not automatically harmless or automatically fatal.
-6. Call `/plugin-export/download` only after preview is acceptable and save the response bytes unchanged as `<plugin>-<version>.tar.gz`.
+6. Call `/plugin-export/download` only after preview is acceptable and save the response bytes unchanged using its download filename (`.tar.gz`, or `.lfxplugin` when `encrypted: true` was requested). Send the verified source page `source_url_mode` consistently during export preview/download.
 7. Inspect the downloaded archive, verify schema/checksums, compute SHA-256, and report the archive filename, hash, counts, and both accepted/unexpected warnings without exposing code or secrets unnecessarily. The inspection result must match the accepted preview warning set; any new warning reopens the review. When called from `build-lafenice-plugin`, write these facts into the version-matched requirements document.
 
 ## Import workflow
 
-1. Inspect the local archive before upload.
-2. Call `/plugin-export/import/preview` with multipart field `file`.
-3. Review conflicts and warnings. Default to `overwrite=false`.
-4. Obtain explicit user authorization before using `overwrite=true`; it can replace code, configuration, routes, menu nodes, roles, language, schedules, and App Env values.
-5. Call `/plugin-export/import/apply` and record created/updated/skipped counts.
+1. Inspect the local standard archive before upload; for encrypted packages use the preview validation described above. Preserve the original bytes.
+2. Choose `route_mode=merge` and `overwrite=false` by default. Existing explicit authorization to overwrite remains valid; otherwise obtain it before `overwrite=true`. Sync additionally removes absent owned routes and requires authorized synchronization scope and a complete route-snapshot archive.
+3. Call the exact target's `/plugin-export/import/preview` with multipart `file`, `overwrite`, `route_mode`, and verified `target_url_mode`. Legacy archives also need verified `source_project_root` and `source_url_mode`. See the contract for all fields; do not guess environment settings.
+4. Review `environment.source`, `environment.target`, changes, unresolved references, conflicts, warnings, and blockers. Apply requires no environment blockers and the returned `environment.token`. Sync also requires no `route_sync.blockers` and `route_sync.token`.
+5. Call `/plugin-export/import/apply` with the same file and settings, plus `environment_token=preview.environment.token`; sync also sends `preview_token=preview.route_sync.token`. These are opaque server-returned strings, not booleans, plugin names, credentials, or values to invent. Any file/settings change requires a new preview. For a stale-token 409, re-preview and review changes before retrying within existing authorization; do not bypass validation. If the target lacks the documented response, report the observed compatibility issue. Record created/updated/skipped counts and installation status; partial or failed is not completion.
 6. Read back every imported Code Registry module and latest version. Some deployed versions may create module metadata but return `Code module '<key>' has no version payload.` If detected, do not claim success. With the user's existing import authorization and target API Key or AI JWT, restore each original version from the untouched archive's `payload/code_versions.json` through Code Registry, or stop and report a deployment compatibility issue.
 7. Smoke-test protected runtime Gateway endpoints using the target AI access token.
 8. If the plugin has UI, sign in explicitly through a browser at the exact target URL and verify its App Shell menu, page, locale/theme behavior, and primary flow. Never reuse an old signed-in tab as transfer authorization or extract tokens from browser storage.

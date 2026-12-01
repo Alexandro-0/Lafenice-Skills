@@ -64,7 +64,11 @@ Excluded:
 - Business records, users and assignments, uploaded file bytes, scheduler run history, execution logs, and runtime locks/state.
 - Product-managed skills and tools, despite their optional plugin metadata.
 
-App Env values are redacted by default. Redacted entries import as skipped because no value is available. Plain values are encrypted on import.
+This skill defaults to an explicit `value_mode: "redacted"`. Current Core exports each entry's `export_default` (or an empty string if unset) for `export_default` and legacy `plain` requests; neither exports live values. Redacted requests omit values. On current Core, redacted metadata can create empty destination settings and preserves existing running values even with overwrite. An `export_default` payload initializes new entries with its default; overwrite updates the default while preserving an existing running value. Older deployments may skip redacted entries or handle legacy plain payloads differently; inspect the response and verify required destination settings before declaring readiness.
+
+Export preview/download accept `source_url_mode` (`prefix` or `root`) and `encrypted` (default `false`). The backend supplies the source project root. New manifests include `source_environment: {"version": 1, "project_root": "...", "url_mode": "prefix"}`. Use the verified frontend URL mode, which may differ from the backend default.
+
+Encrypted downloads use `.lfxplugin`; standard downloads use `.tar.gz` (imports also accept `.tgz`). Preserve the response filename and bytes. Both import endpoints detect encryption by bytes and need no password or encryption form field. They decrypt and validate the same archive contract. Responses include `encrypted`. The bundled archive inspector only supports standard gzip tar archives; encrypted packages require authorized server preview validation, not renaming or local extraction with that helper.
 
 ## Warning semantics
 
@@ -94,7 +98,75 @@ For example, some deployed previews may still emit `HTML code module ... has no 
 - Menu routes merge into the configurable Access Control tree.
 - System roles are skipped; custom roles are recreated.
 - Schedulers receive fresh owner, next-run, lock, and run-state fields.
-- Redacted App Env entries are skipped.
+- App Env handling follows the export boundary above; verify required running values separately.
+
+### Import request contract
+
+All paths below are relative to the verified target API base (typically `https://host/<project_root>/api`). Use the target's authorized credentials. Preview is read-only; apply writes. Both endpoints take `multipart/form-data`; let the HTTP client generate its boundary.
+
+| Form field | Preview | Apply |
+| --- | --- | --- |
+| `file` | Original package bytes | Same package bytes |
+| `overwrite` | Explicit `false` by default; `true` for authorized overwrite/sync | Same value as preview |
+| `route_mode` | `merge` by default; `sync` only for authorized complete route synchronization | Same value |
+| `source_project_root` | Required for archives lacking `manifest.source_environment`; use the verified original root | Same value if supplied |
+| `source_url_mode` | Legacy source page mode: `prefix` (default) or `root` | Same value |
+| `target_url_mode` | Verified destination frontend page mode: `prefix` or `root`; omission uses backend `URL_MODE`, default `prefix` | Same value |
+| `environment_token` | Not needed | Required: exact string from this target preview's `environment.token` |
+| `preview_token` | Not needed | For sync: exact string from `route_sync.token`; separate from the environment token |
+
+The target root comes from the backend's `PROJECT_ROOT`, not a client override. New archives declare their source; conflicting source overrides are rejected. Do not infer a legacy root or URL mode from the package name. Read deployment configuration or obtain the missing environment facts.
+
+Example merge exchange (illustrative values, not executable authorization):
+
+```text
+POST {target_api_base}/plugin-export/import/preview
+multipart fields:
+  file: <original package bytes>
+  overwrite: false
+  route_mode: merge
+  target_url_mode: prefix
+```
+
+Relevant response fields (other preview fields omitted):
+
+```json
+{
+  "environment": {
+    "source": {"version": 1, "project_root": "source", "url_mode": "prefix"},
+    "target": {"version": 1, "project_root": "destination", "url_mode": "prefix"},
+    "legacy": false,
+    "changes": [],
+    "warnings": [],
+    "blockers": [],
+    "token": "<opaque string returned by target>"
+  }
+}
+```
+
+After reviewing the actual mapping, conflicts and warnings, and confirming no blockers, retain the preview response in memory and build the apply form:
+
+```text
+POST {target_api_base}/plugin-export/import/apply
+multipart fields:
+  file: <same original package bytes>
+  overwrite: false
+  route_mode: merge
+  target_url_mode: prefix
+  environment_token: <exact preview.environment.token value>
+```
+
+Copy the returned token verbatim; the angle-bracket text is a placeholder, never a value to send. Do not generate a token, send `true`, or substitute the plugin name. For a legacy archive, add the verified `source_project_root` and `source_url_mode` to both forms.
+
+For sync, export a complete snapshot using `route_snapshot: true` and `plugin.name = plugin.source_plugin`. Preview with `route_mode=sync` and `overwrite=true`, review `route_sync.changes` including deletions, and require both blocker lists to be empty. Apply the same settings with **both** `environment_token=preview.environment.token` and `preview_token=preview.route_sync.token`. Merge does not remove absent routes; sync can. Old/partial archives cannot synchronize.
+
+The environment token binds the archive, source/target environments, mapping policy, overwrite flag and route mode. Any change requires re-preview; sync also detects changes to the stored route/module snapshot. Missing/stale tokens produce HTTP 409 before import writes, with messages such as `Environment mapping was not previewed or changed. Preview again.` or `Route snapshot changed or was not previewed. Preview again.` Re-preview on the same target and review the new plan before retrying within the authorized scope. If this repeats, preserve the non-sensitive error and diagnose the changing settings/state rather than looping. Missing fields in a successful preview are a deployed-version compatibility issue, not permission to guess token formats or bypass checks.
+
+Mapping is conservative: recognized local HTML URLs, menu/collection routes, and source-root App Env scopes can be mapped. Gateway endpoints/module names remain stable. Arbitrary Python/JavaScript/CSS, dynamic URLs and App Env values are not rewritten. Inspect unresolved-reference warnings; merge may result in a partial import, while sync blocks unresolved references. A preview token does not prove custom code is portable.
+
+For synchronous apply, inspect `applied`, `summary`, `warnings`, and `installation.status`; `partial` or `failed` is not success. If opting into background apply with `job_id`, HTTP 202 only acknowledges acceptance: poll `/plugin-export/import/jobs/{job_id}` with the same user/tenant to terminal status. After a timeout or uncertain write outcome, inspect job/installation state before another apply; do not blindly replay a possibly partial import.
+
+Maintainer source of truth: `LaFeniceBackend/docs/plugin_import.md`, `LaFeniceBackend/docs/plugin_export.md`, and `LaFeniceBackend/services/plugin_export.py`. This bundled contract supplies the fields needed by deployed-only users; backend source access is not required.
 
 ### Deployed-version compatibility caveat
 
