@@ -25,7 +25,7 @@ Expected plan:
 - Menu route and custom `customer-feedback-support` role tagged with the same plugin.
 - Export preview explicitly includes the collection, four modules, relevant menu nodes, role, and Language Pack rows.
 
-Create and maintain `customer-feedback-support` with the verified AI JWT through `/admin-roles`. Assigning that role to user accounts is environment-specific and remains an administrator provisioning step through `/admin-users`.
+Create and maintain `customer-feedback-support` with the verified API Key or AI JWT through `/admin-roles`. Assigning that role to user accounts is environment-specific and remains an administrator provisioning step through `/admin-users`.
 
 No hand-written source is needed unless the requested behavior exceeds generated validation, access, and UI capabilities.
 
@@ -67,7 +67,7 @@ User requirement:
 
 Expected execution:
 
-1. Require source and target project URLs plus separate role: `ai` account/password credentials for each environment.
+1. Require source and target project URLs plus separate authorized API Keys or role: `ai` account/password credentials for each environment.
 2. Perform encrypted login in each environment, verify `/auth-me` includes `ai`, and keep the two JWT sessions separate in memory.
 3. Load candidates, select identities explicitly, use `app_env.value_mode: "redacted"`, and preview.
 4. Download only after counts and warnings match expectations.

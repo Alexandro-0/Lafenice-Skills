@@ -1,6 +1,6 @@
 # 開發任務追蹤
 
-適用於已取得使用者授權、完成登入，且接下來要修改部署系統的工作。
+適用於已取得使用者授權、完成 API Key 或 ai 帳密認證，且接下來要修改部署系統的工作。
 純規劃或離線原始碼工作不建立遠端任務，也不為了建立紀錄而索取遠端憑證。
 
 平台自動記錄經核心資料存取層完成的寫入。任務 API 補充任務目的、Agent
@@ -11,10 +11,11 @@
    不等於未支援，應排除認證或連線問題。
 2. `POST /change-activities/tasks`，傳入 `title`（160 字內）、`source: "ai"`、
    `agent`、`skills`（最多 16 個實際使用的名稱，每個 100 字內）。
-   不要寫密碼、Token、個資或完整對話。
+   不要寫 API Key、密碼、Token、個資或完整對話。
 3. 後續同一環境的 API 請求帶上 `X-Lafenice-Activity-ID: <item.id>`、
    `X-Lafenice-Source: ai`、`X-Lafenice-Agent: <名稱>`。
    用 [共用 helper](../scripts/change_activity.mjs) 包裝記憶體內的 authenticated fetch。
+   authenticated fetch 使用已選定的 `X-API-Key` 或 Bearer header，不混用；API Key 不執行 refresh。
    不跨使用者、環境或 active tenant 共用任務；多 Agent 工作分別建立任務。
 4. `PATCH /change-activities/tasks/{id}` 結案，傳入
    `status: completed|failed|cancelled`、`summary`（2000 字內）及

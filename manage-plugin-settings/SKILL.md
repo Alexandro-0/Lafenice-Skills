@@ -1,6 +1,6 @@
 ---
 name: manage-plugin-settings
-description: Manage exportable supporting settings for a LaFenice product plugin, specifically custom role definitions and encrypted App Env records. Use when Codex must create or update plugin-tagged roles, configuration values, feature flags, or environment settings and preserve safe export/import behavior. Require the exact project URL and role-ai account/password before development; AI sessions may maintain roles but not user assignments.
+description: Manage exportable supporting settings for a LaFenice product plugin, specifically custom role definitions and encrypted App Env records. Use when Codex must create or update plugin-tagged roles, configuration values, feature flags, or environment settings and preserve safe export/import behavior. Require the exact project URL and an authorized API Key or role-ai account/password before development; AI sessions may maintain roles but not user assignments.
 ---
 
 # Manage LaFenice Plugin Settings
@@ -17,9 +17,9 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## Enforce the connection gate
 
-Before planning or changing settings, use `get-plugin-edit-access` to verify the exact project URL and role: `ai` account/password supplied by the user, perform RSA-OAEP-256 encrypted login, and confirm `/auth-me` includes `ai`. If any value is missing, ask and stop. Assume no repository, source code, container, deployment files, or database access. Do not use localhost, API Keys, default credentials, inherited browser sessions, or credentials found outside the user's explicit input.
+Before remote work, use `get-plugin-edit-access` with the exact environment URL and either an authorized API Key or the existing role: `ai` account/password login. Verify identity and required endpoint capabilities using its selected authentication method. API Keys do not require an additional password or `ai` owner role; owner permissions, tenant binding, and endpoint rules still apply. Keep secrets in secure environment variables or process memory and never silently switch credentials after failure.
 
-Use the in-memory AI JWT for App Env, Plugin Export, and `/admin-roles` operations. The verified AI session may list, create, edit, and delete custom role definitions. `/admin-users` remains admin-only, so do not assign roles to users or otherwise modify accounts unless the user explicitly authorizes a separate admin workflow.
+Use the in-memory API Key or AI JWT for App Env, Plugin Export, and `/admin-roles` operations. The verified AI session may list, create, edit, and delete custom role definitions. `/admin-users` remains admin-only, so do not assign roles to users or otherwise modify accounts unless the user explicitly authorizes a separate admin workflow.
 
 ## Manage custom roles
 
@@ -32,7 +32,7 @@ not transferred with role definitions in Plugin Export/Import.
 
 Role definitions are plugin resources; user assignments are environment-specific and are not exported.
 
-Run the endpoints below with the verified AI JWT. Keep role-definition maintenance separate from user-role assignment, which still requires `admin` through `/admin-users`.
+Run the endpoints below with the verified API Key or AI JWT. Keep role-definition maintenance separate from user-role assignment, which still requires `admin` through `/admin-users`.
 
 ```http
 GET    /admin-roles

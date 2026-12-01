@@ -1,7 +1,7 @@
 # 動態路徑與具名參數 production contract
 
 適用於已支援 named path templates 的 LaFenice core。沿用本 skill 的已授權專案 URL、
-AI JWT 與 Registry workflow；不要求 repository 或 DB 存取。
+API Key／AI JWT 與 Registry workflow；不要求 repository 或 DB 存取。
 
 動態片段只代表一般字串參數。名稱如 slug、category、locale、item_id 均由設定者選擇，
 沒有內建帳號或頁面主人語意；即使名稱是 username，core 也不查帳號或對應 user ID。

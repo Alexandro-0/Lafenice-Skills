@@ -1,6 +1,6 @@
 ---
 name: develop-plugin-code
-description: 在無法查看 LaFenice backend/frontend source code 的 production 環境中，依照自包含的 Python package、MongoDB helper、import restriction 與 HTML runtime contract，透過部署系統的 Code Registry API 建立、讀取、修改與測試同一 product plugin 的進階程式碼模組。Use when Codex must develop plugin Python handlers, iframe HTML pages, integrations, advanced MDC behavior, collection history APIs, or specialized pages using only the bundled runtime contracts and the deployed URL. Require the exact project URL and role-ai account/password before development.
+description: 在無法查看 LaFenice backend/frontend source code 的 production 環境中，依照自包含的 Python package、MongoDB helper、import restriction 與 HTML runtime contract，透過部署系統的 Code Registry API 建立、讀取、修改與測試同一 product plugin 的進階程式碼模組。Use when Codex must develop plugin Python handlers, iframe HTML pages, integrations, advanced MDC behavior, collection history APIs, or specialized pages using only the bundled runtime contracts and the deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
 ---
 
 # 開發 Plugin 程式碼
@@ -17,9 +17,9 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## 強制連線前置條件
 
-開始分析或撰寫程式碼前，必須已由 `get-plugin-edit-access` 確認使用者明確提供的專案 URL 與 role: `ai` 帳號密碼，完成 RSA-OAEP-256 加密登入，並確認 `/auth-me` 包含 `ai`；缺少任一項就先詢問並停止。不得套用 localhost、API Key、預設帳密或其他環境的憑證。
+開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
 
-使用加密登入取得的 AI JWT 讀寫 `/_code/...`、設定 Gateway，並驗證 protected runtime Gateway endpoint。access/refresh tokens 只保存在目前程序的記憶體中，不另向使用者索取 API Key 或其他 JWT。
+使用已驗證的 API Key 或 AI JWT 讀寫 `/_code/...`、設定 Gateway，並驗證 protected runtime Gateway endpoint。access/refresh tokens 只保存在目前程序的記憶體中，不另向使用者索取不需要的憑證。
 
 ## 使用範疇
 
@@ -33,7 +33,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 - 寫入 collection/page 需要的 Language Pack 語系。
 - 補上 `source_code_endpoint.history_api` 與 `history_page` 對應的歷史紀錄查詢 API 與網頁。
 
-若只是建立或調整 collection metadata，優先使用 `manage-metadata-driven-collection`。若缺少 URL、role: `ai` 帳號密碼、JWT session 或權限資訊，先使用 `get-plugin-edit-access`。
+若只是建立或調整 collection metadata，優先使用 `manage-metadata-driven-collection`。若缺少 URL、已驗證的 API Key／AI JWT 或權限資訊，先使用 `get-plugin-edit-access`。
 
 ## UI 設計參考（選用）
 
@@ -55,7 +55,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 - 一律以 API 為主：`/_code/modules`、`/_code/modules/{module_key}/versions`、`/collection-config`、`/language-pack`、必要時 `/_gateway/config/routes/{endpoint}/{method}`。
 - API base 只能使用前置檢查確認的值，不設定 localhost 預設值。
-- Code Registry 讀寫使用已驗證的 AI JWT。不要把帳號密碼、password ciphertext、JWT 或任何 secret 寫入檔案、log、commit 或 final response。
+- Code Registry 讀寫使用已驗證的 API Key／AI JWT。不要把帳號密碼、password ciphertext、JWT 或任何 secret 寫入檔案、log、commit 或 final response。
 - 先用 Generate Code 建立常規基線。進階需求優先新增同一 `plugin` 的 companion module；若必須修改 generated module，先重新產碼再儲存自訂新版本，並記錄之後再次 Generate Code 會覆蓋最新自訂版本。
 - 一旦 generated module 已有自訂版本，不要再把 Generate Code 當成無害同步。若 metadata 變更確實需要重產，先保存 latest content 與自訂差異，重產基線後重新套用、儲存並完整回歸測試。
 - 不得只為 `tenant_mode: required` 重產既有標準 module。經 Gateway 執行並 import deployment `ApiController` / scoped `mongo_access` 的既有 source 會取得 core tenant enforcement；只有 runtime contract 列出的 compatibility gap 或新版 inline template 行為才需要更新。

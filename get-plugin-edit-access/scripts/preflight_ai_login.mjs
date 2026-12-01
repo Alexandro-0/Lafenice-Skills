@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
 import { constants, publicEncrypt } from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 function parseArgs(argv) {
   const options = {
+    authMode: "ai",
+    apiKeyEnv: "LAFENICE_API_KEY",
     accountEnv: "LAFENICE_AI_ACCOUNT",
     passwordEnv: "LAFENICE_AI_PASSWORD",
     probes: [],
@@ -17,12 +20,15 @@ function parseArgs(argv) {
       return argv[index];
     };
     if (value === "--project-url") options.projectUrl = next();
+    else if (value === "--auth") options.authMode = next();
+    else if (value === "--api-key-env") options.apiKeyEnv = next();
     else if (value === "--account-env") options.accountEnv = next();
     else if (value === "--password-env") options.passwordEnv = next();
     else if (value === "--probe") options.probes.push(next());
     else if (value === "--timeout") options.timeoutMs = Number(next()) * 1000;
     else throw new Error(`unknown argument: ${value}`);
   }
+  if (!["ai", "api-key"].includes(options.authMode)) throw new Error("--auth must be ai or api-key");
   if (!options.projectUrl) throw new Error("--project-url is required");
   if (!Number.isFinite(options.timeoutMs) || options.timeoutMs <= 0) {
     throw new Error("--timeout must be a positive number of seconds");
@@ -64,6 +70,7 @@ async function requestJson(url, { method = "GET", headers = {}, payload, timeout
       },
       body: payload === undefined ? undefined : JSON.stringify(payload),
       signal: controller.signal,
+      redirect: "error",
     });
     const text = await response.text();
     let body = {};
@@ -89,22 +96,6 @@ async function discover(projectUrl, timeoutMs) {
     }
   }
   throw new Error(`could not confirm a LaFenice API base: ${JSON.stringify(attempts)}`);
-}
-
-function summarize(body) {
-  if (!body || typeof body !== "object" || Array.isArray(body)) return {};
-  const result = {};
-  for (const key of ["message", "detail"]) {
-    if (typeof body[key] === "string") result[key] = body[key].slice(0, 500);
-  }
-  if (body.error && typeof body.error === "object") {
-    for (const key of ["code", "message"]) {
-      if (typeof body.error[key] === "string") {
-        result[`error_${key}`] = body.error[key].slice(0, 500);
-      }
-    }
-  }
-  return result;
 }
 
 async function login(apiBase, account, password, timeoutMs) {
@@ -146,37 +137,44 @@ function normalizeProbe(value) {
   return endpoint;
 }
 
-async function main() {
-  const options = parseArgs(process.argv.slice(2));
-  const account = (process.env[options.accountEnv] ?? "").trim();
-  let password = process.env[options.passwordEnv] ?? "";
-  if (!account || !password) {
+export async function main(argv = process.argv.slice(2), env = process.env) {
+  const options = parseArgs(argv);
+  const apiKeyMode = options.authMode === "api-key";
+  const apiKey = apiKeyMode ? (env[options.apiKeyEnv] ?? "").trim() : "";
+  const account = apiKeyMode ? "" : (env[options.accountEnv] ?? "").trim();
+  let password = apiKeyMode ? "" : env[options.passwordEnv] ?? "";
+  if (apiKeyMode ? !apiKey : (!account || !password)) {
     console.log(JSON.stringify({
       ok: false,
-      error: "role: ai account/password environment variables are not both set",
-      required_environment_variables: [options.accountEnv, options.passwordEnv],
+      error: apiKeyMode ? "API key environment variable is not set" : "role: ai account/password environment variables are not both set",
+      required_environment_variables: apiKeyMode ? [options.apiKeyEnv] : [options.accountEnv, options.passwordEnv],
     }));
     return 2;
   }
 
   const { apiBase, ping } = await discover(options.projectUrl, options.timeoutMs);
-  let auth = await login(apiBase, account, password, options.timeoutMs);
-  if (auth.status === 400 && auth.body?.detail === "password_ciphertext is invalid.") {
-    auth = await login(apiBase, account, password, options.timeoutMs);
-  }
-  password = "";
-  if (auth.status !== 200 || typeof auth.body?.access_token !== "string") {
-    console.log(JSON.stringify({
-      ok: false,
-      error: "encrypted login failed",
-      api_base: apiBase,
-      status: auth.status,
-      response: summarize(auth.body),
-    }));
-    return 1;
-  }
+  const endpoints = (options.probes.length ? options.probes : (apiKeyMode ? ["_code/modules"] : [])).map(normalizeProbe);
+  let headers;
+  if (apiKeyMode) {
+    headers = { "X-API-Key": apiKey };
+  } else {
+    let auth = await login(apiBase, account, password, options.timeoutMs);
+    if (auth.status === 400 && auth.body?.detail === "password_ciphertext is invalid.") {
+      auth = await login(apiBase, account, password, options.timeoutMs);
+    }
+    password = "";
+    if (auth.status !== 200 || typeof auth.body?.access_token !== "string") {
+      console.log(JSON.stringify({
+        ok: false,
+        error: "encrypted login failed",
+        api_base: apiBase,
+        status: auth.status,
+      }));
+      return 1;
+    }
 
-  const headers = { Authorization: `Bearer ${auth.body.access_token}` };
+    headers = { Authorization: `Bearer ${auth.body.access_token}` };
+  }
   const me = await requestJson(`${apiBase}/auth-me`, { headers, timeoutMs: options.timeoutMs });
   if (me.status !== 200 || !Array.isArray(me.body?.roles)) {
     console.log(JSON.stringify({
@@ -184,12 +182,11 @@ async function main() {
       error: "auth-me verification failed",
       api_base: apiBase,
       status: me.status,
-      response: summarize(me.body),
     }));
     return 1;
   }
   const roles = [...new Set(me.body.roles.map((role) => String(role).trim().toLowerCase()))].sort();
-  if (!roles.includes("ai")) {
+  if (!apiKeyMode && !roles.includes("ai")) {
     console.log(JSON.stringify({
       ok: false,
       error: "authenticated account does not have the required role: ai",
@@ -200,8 +197,7 @@ async function main() {
   }
 
   const probes = [];
-  for (const rawProbe of options.probes) {
-    const endpoint = normalizeProbe(rawProbe);
+  for (const endpoint of endpoints) {
     const response = await requestJson(`${apiBase}/${endpoint}`, {
       headers,
       timeoutMs: options.timeoutMs,
@@ -210,7 +206,6 @@ async function main() {
       method: "GET",
       endpoint,
       status: response.status,
-      response: summarize(response.body),
     });
   }
   const ok = probes.every(({ status }) => status >= 200 && status < 300);
@@ -219,15 +214,18 @@ async function main() {
     api_base: apiBase,
     version: ping?.version,
     authenticated: true,
-    required_role_verified: "ai",
+    auth_method: options.authMode,
+    required_role_verified: apiKeyMode ? null : "ai",
     probes,
   }, null, 2));
   return ok ? 0 : 1;
 }
 
-try {
-  process.exitCode = await main();
-} catch (error) {
-  console.log(JSON.stringify({ ok: false, error: error?.message ?? String(error) }));
-  process.exitCode = 1;
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    process.exitCode = await main();
+  } catch (error) {
+    console.log(JSON.stringify({ ok: false, error: error?.message ?? String(error) }));
+    process.exitCode = 1;
+  }
 }

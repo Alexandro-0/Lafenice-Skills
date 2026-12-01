@@ -1,6 +1,6 @@
 ---
 name: manage-metadata-driven-collection
-description: 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 安全且有效率地新增、讀取、完整替換編輯或刪除 product plugin 的 metadata-driven collection (MDC) config，包含欄位型別推斷、file/upload 欄位、驗證、list/form UI、access roles、reference/embedded、has-many master-detail、source_code_endpoint、Language Pack 與 Generate Code。Use when Codex must create or modify conventional LaFenice CRUD/history collections from an exact deployed project URL, especially when attachments, images, documents, binary data, or File API uploads must become type=file. Require that URL plus a role-ai account/password before remote design or mutation; use Code Registry skills only when metadata and generated behavior are insufficient.
+description: 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 安全且有效率地新增、讀取、完整替換編輯或刪除 product plugin 的 metadata-driven collection (MDC) config，包含欄位型別推斷、file/upload 欄位、驗證、list/form UI、access roles、reference/embedded、has-many master-detail、source_code_endpoint、Language Pack 與 Generate Code。Use when Codex must create or modify conventional LaFenice CRUD/history collections from an exact deployed project URL, especially when attachments, images, documents, binary data, or File API uploads must become type=file. Require that URL plus an authorized API Key or role-ai account/password before remote design or mutation; use Code Registry skills only when metadata and generated behavior are insufficient.
 ---
 
 # 管理 Metadata-driven Collection
@@ -17,13 +17,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## 套用 production gate
 
-開始遠端設計、盤點或寫入前，先使用 `get-plugin-edit-access` 取得並驗證：
-
-1. 使用者指定的 exact deployed project URL 與環境。
-2. 角色包含 `ai` 的 LaFenice 帳號與密碼。
-3. RSA-OAEP-256 登入成功，且 `/auth-me` 確認包含 `ai`。
-
-缺少任一項就詢問並停止。不得替換成 localhost、repository URL、API Key、預設帳密、其他環境憑證或既有 browser session。密碼、ciphertext、access/refresh token 只留在目前程序記憶體，不得寫入 payload 檔、log、diff、skill、URL 或回覆。
+開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
 
 假設 agent 看不到 application source、container、deployment files 或 database。所有 MDC 操作一律走使用者指定 deployment 的 API；若實際 contract 不相容，記錄 HTTP status 與非敏感 response shape，停止該能力，不要猜測 storage 或繞過 API。
 

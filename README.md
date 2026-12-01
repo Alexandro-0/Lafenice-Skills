@@ -61,11 +61,11 @@ To operate on a deployed system, prepare:
 | Information | What to provide |
 | --- | --- |
 | Project URL | The exact target environment URL, including its project path. |
-| Development identity | A LaFenice account whose roles include `ai`, with its password supplied securely. |
+| Development identity | An authorized API Key, or a LaFenice account whose roles include `ai` with its password supplied securely. |
 | Plugin scope | Name, version, whether it is new or existing, intended functionality, and the environment the agent may operate on. |
 | Acceptance criteria | Required workflows, user roles, data rules, and the stage where you want work to stop. |
 
-[`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) handles API login and role verification. Depending on your execution environment, credentials can be supplied through process-scoped `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD` variables. Do not place passwords or tokens in requirements documents, source code, public Issues, or packages.
+[`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) handles API login and role verification. Depending on your execution environment, credentials can be supplied through process-scoped `LAFENICE_API_KEY` or `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD` variables. Do not place passwords or tokens in requirements documents, source code, public Issues, or packages.
 
 API-based development requires network access to the target deployment. UI acceptance testing requires browser control. Prepare Python, Node.js, or PowerShell as required by the scripts you use; deployment maintenance also requires the relevant Docker environment. Each skill defines its own prerequisites.
 

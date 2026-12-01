@@ -189,7 +189,7 @@ Delete 只刪 metadata，不刪 business collection/data，也不保證清除 ge
 ## Error handling
 
 - `401`：依 `get-plugin-edit-access` 用 refresh token rotate 一次並 retry 原 request 一次；仍失敗就停止。
-- `403 COLLECTION_CONFIG_FORBIDDEN`：確認 `/auth-me` 包含 `ai`；不要換用 API Key 或 admin-only workflow。
+- `403 COLLECTION_CONFIG_FORBIDDEN`：確認目前認證方式的 owner 角色、租戶及端點權限；帳密模式仍須包含 `ai`。不要擅自換憑證或提高權限。
 - `404` on GET：create path 可視為 key 尚不存在；edit/delete path 必須停止。
 - `409 COLLECTION_CONFIG_ALREADY_EXISTS`：不自動覆蓋；確認 edit 或新 key。
 - `409 COLLECTION_CONFIG_VERSION_CONFLICT`：重新讀取與合併。

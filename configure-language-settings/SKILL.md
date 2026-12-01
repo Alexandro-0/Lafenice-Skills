@@ -1,13 +1,13 @@
 ---
 name: configure-language-settings
-description: 讓 Codex 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 設定 product plugin 的語系、預設語言與 Language Pack 文案。Use when Codex must read, add, or edit locales and plugin-tagged language entries using only the exact deployed URL. Require the exact project URL and role-ai account/password before development.
+description: 讓 Codex 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 設定 product plugin 的語系、預設語言與 Language Pack 文案。Use when Codex must read, add, or edit locales and plugin-tagged language entries using only the exact deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
 ---
 
 # 語言設定
 
 ## 強制連線前置條件
 
-開始規劃或寫入語系資料前，先用 `get-plugin-edit-access` 取得使用者明確提供的專案 URL 與 role: `ai` 帳號密碼，執行 RSA-OAEP-256 加密登入，並確認 `/auth-me` 包含 `ai`；缺少任一項就詢問並停止。不得使用 localhost、API Key、預設帳密或其他環境的憑證。
+開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
 
 ## 使用範疇
 
@@ -332,7 +332,7 @@ function applyRuntimeContext(context) {
 
 ## 錯誤與限制
 
-- `401`：AI access token 無效或過期；依 `get-plugin-edit-access` 規則 refresh 一次，失敗就停止並重新登入。
+- `401`：依 `get-plugin-edit-access` 的認證方式處理；只有 JWT 過期才 refresh 一次，API Key 不 refresh。
 - `403 Language pack requires admin or ai role.`：登入 session 的角色不足；重新確認 `/auth-me` 包含 `ai`。
 - `403 Style settings requires admin or ai role.`：更新預設語言時有效角色不足。
 - `404 Language pack item was not found.`：指定 key 不存在。新增請用 `POST`。
@@ -343,7 +343,7 @@ function applyRuntimeContext(context) {
 
 ## Codex 工作流程
 
-1. 確認使用者提供且已驗證的 API base URL 與記憶體內 AI JWT session。
+1. 確認使用者提供且已驗證的 API base URL 與記憶體內 API Key／AI JWT session。
 2. 用 `GET /language-pack` 讀取現況，找出既有 locale 欄位與目標 plugin keys；每個已知目標 key 再用 exact-key GET 確認，不依賴 list/filter shape。
 3. 如需新增語系，決定欄位名稱，例如 `jaJP`，並在目標 items 中加入該欄位。
 4. 新 key 用 `POST /language-pack`；既有 key 用 `PATCH /language-pack/{key}` 或批次 `PATCH /language-pack`。

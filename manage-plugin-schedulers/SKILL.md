@@ -1,6 +1,6 @@
 ---
 name: manage-plugin-schedulers
-description: 讓 Codex 在無 source-code access 的 production LaFenice 中，透過 deployed Scheduler API 讀取、新增、編輯、soft-delete、啟用與暫停 product plugin 的 cron/interval/date/startup 排程。Use when managing plugin scheduler handlers and state using only the exact deployed URL. Require the exact project URL and role-ai account/password before development.
+description: 讓 Codex 在無 source-code access 的 production LaFenice 中，透過 deployed Scheduler API 讀取、新增、編輯、soft-delete、啟用與暫停 product plugin 的 cron/interval/date/startup 排程。Use when managing plugin scheduler handlers and state using only the exact deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
 ---
 
 # 管理 Plugin 排程
@@ -17,7 +17,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## 強制連線前置條件
 
-開始規劃或管理排程前，先用 `get-plugin-edit-access` 取得使用者明確提供的專案 URL 與 role: `ai` 帳號密碼，執行 RSA-OAEP-256 加密登入，並確認 `/auth-me` 包含 `ai`；缺少任一項就詢問並停止。不得使用 localhost、API Key、預設帳密或其他環境的憑證。
+開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
 
 ## 使用範疇
 
@@ -419,7 +419,7 @@ Handler 預設受 `SCHEDULER_HANDLER_TIMEOUT_SECONDS=300` 限制，執行期間 
 
 ## 常見錯誤處理
 
-- `401`：AI access token 無效或過期；依 `get-plugin-edit-access` 規則 refresh 一次，失敗就停止並重新登入。
+- `401`：依 `get-plugin-edit-access` 的認證方式處理；只有 JWT 過期才 refresh 一次，API Key 不 refresh。
 - `403 Scheduler requires admin or ai role.`：登入 session 的角色不足；重新確認 `/auth-me` 包含 `ai`。
 - `404 Scheduler was not found.`：id 不存在，或排程已是 `deleted` 且未用列表查 deleted。
 - `400 target.handler is not allowed.`：handler 不符合 `SCHEDULER_TARGET_ALLOWLIST`。優先改用 `services.generated.*`，或請系統管理者調整 allowlist。
@@ -430,7 +430,7 @@ Handler 預設受 `SCHEDULER_HANDLER_TIMEOUT_SECONDS=300` 限制，執行期間 
 
 ## Codex 操作流程
 
-1. 確認使用者提供且已驗證的 API base URL 與記憶體內 AI JWT session。
+1. 確認使用者提供且已驗證的 API base URL 與記憶體內 API Key／AI JWT session。
 2. 先用 `GET /scheduler?plugin=<plugin>&sort=updated_at&direction=desc` 盤點 plugin 現有排程，避免重複建立。
 3. 若 target handler 不存在，先透過 Code Registry 建立或更新 plugin handler，並使用 `services.generated.<module_key>:handle`。
 4. 新增排程時填 `plugin`、`name`、`schedule_type`、對應 schedule 欄位、`target`、`roles`。

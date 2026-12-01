@@ -1,6 +1,6 @@
 ---
 name: build-lafenice-plugin
-description: Build, upload, test, and export a LaFenice product plugin against a deployed production system when no backend or frontend source repository is available. Use when Codex must turn requirements into one API-managed plugin containing MDC collections, generated CRUD/history code, custom Code Registry Python or HTML, Gateway routes, menu entries, roles, Language Pack entries, schedulers, or App Env settings. Requires the deployed project URL and role-ai account/password, and must deliver an untouched plugin export archive plus a requirements document.
+description: Build, upload, test, and export a LaFenice product plugin against a deployed production system when no backend or frontend source repository is available. Use when Codex must turn requirements into one API-managed plugin containing MDC collections, generated CRUD/history code, custom Code Registry Python or HTML, Gateway routes, menu entries, roles, Language Pack entries, schedulers, or App Env settings. Requires the deployed project URL and an authorized API Key or role-ai account/password, and must deliver an untouched plugin export archive plus a requirements document.
 ---
 
 # Build a Production LaFenice Plugin
@@ -27,15 +27,9 @@ Treat the API contracts and examples bundled with these skills as the developmen
 
 ## Enforce the connection gate
 
-Do not inspect remote state, create the requirements artifact, generate code, edit code, or mutate the deployment until all values are available:
+Before remote work, use `get-plugin-edit-access` with the exact environment URL and either an authorized API Key or the existing role: `ai` account/password login. Verify identity and required endpoint capabilities using its selected authentication method. API Keys do not require an additional password or `ai` owner role; owner permissions, tenant binding, and endpoint rules still apply. Keep secrets in secure environment variables or process memory and never silently switch credentials after failure.
 
-1. The exact deployed project URL for the intended environment.
-2. A LaFenice account whose roles include `ai`.
-3. That account's password through approved secure input or process-scoped `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD` environment variables.
-
-If any value is missing, ask the user and stop. Do not substitute localhost, a repository URL, an API Key, default credentials, another environment, or an inherited browser session. Keep credentials and tokens out of files, URLs, logs, screenshots, commands, code, archives, and final responses.
-
-Invoke `get-plugin-edit-access` to discover the API base, perform RSA-OAEP-256 login, keep the JWT session in memory, and verify `/auth-me` includes `ai`. Use that AI JWT for all plugin resources, including custom roles. `/admin-users` remains admin-only and is outside the normal plugin build workflow.
+For transfers, verify each environment separately and keep credentials separate. Browser acceptance uses an authorized interactive login; an API Key is not a browser session. `/admin-users` remains a separately authorized administrator workflow.
 
 ## Load the bundled contract and templates
 

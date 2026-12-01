@@ -63,11 +63,11 @@ Codex 的本機探索位置、明確指定 skill 與安裝說明，參見 [OpenA
 | 資訊 | 說明 |
 | --- | --- |
 | 專案 URL | 完整、正確的目標環境網址，包含實際 project path。 |
-| 開發身分 | roles 包含 `ai` 的 LaFenice 帳號，以及透過安全方式提供的密碼。 |
+| 開發身分 | 已授權的 API Key，或 roles 包含 `ai` 的 LaFenice 帳號與安全提供的密碼。 |
 | Plugin 範圍 | 名稱、版本、新建或修改、預期功能及可操作的環境。 |
 | 驗收條件 | 要完成的流程、使用角色、資料規則，以及希望停在哪個階段。 |
 
-API 登入與角色驗證由 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) 處理。可依執行環境以 process-scoped `LAFENICE_AI_ACCOUNT` / `LAFENICE_AI_PASSWORD` 提供憑證；不要將密碼或 token 寫入需求文件、程式碼、公開 Issue 或封裝檔。
+API 登入與角色驗證由 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) 處理。可依執行環境以 process-scoped `LAFENICE_API_KEY` 或 `LAFENICE_AI_ACCOUNT` / `LAFENICE_AI_PASSWORD` 提供憑證；不要將密碼或 token 寫入需求文件、程式碼、公開 Issue 或封裝檔。
 
 API 型開發需要 Agent 能連線目標部署；有 UI 的驗收需要瀏覽器操作能力。Python / Node.js / PowerShell 等執行工具依各 skill 所用腳本準備，部署維護則另需對應 Docker 環境。實際前置條件以該 skill 為準。
 

@@ -400,7 +400,7 @@ After saving:
 
 1. Inspect the returned `item.validation` and version id.
 2. Call `POST /_code/modules/{module_key}/versions/{version_id}/test` with bounded representative inputs.
-3. Call the actual Gateway route with the AI JWT and test authentication/authorization failures.
+3. Call the actual Gateway route with the verified API Key or AI JWT and test authentication/authorization failures.
 4. Read back the latest version and confirm the expected version remains active.
 
 If activation returns `ModuleNotFoundError`, an import error, or a blocked-import error, do not retry with dynamic-import tricks and do not overwrite another module. Record the failure and deployment version in the requirements document.

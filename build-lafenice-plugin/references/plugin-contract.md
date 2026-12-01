@@ -34,7 +34,7 @@ Business records, users, uploaded file bytes, and scheduler run logs are not par
 
 ## Authentication boundary
 
-Always obtain the exact project URL and the account/password of a user whose roles include `ai` before development. Fetch the current password public key, encrypt the UTF-8 password with RSA-OAEP/SHA-256, and log in with:
+Use `get-plugin-edit-access` with the exact project URL and either an authorized API Key or an account/password whose roles include `ai`. API Key mode sends `X-API-Key`, verifies `/auth-me` and required endpoints, and uses owner/tenant permissions without requiring an `ai` role. The following login/refresh sequence applies only to account/password mode. Fetch the current password public key, encrypt the UTF-8 password with RSA-OAEP/SHA-256, and log in with:
 
 ```http
 GET  /auth-password-public-key
@@ -57,13 +57,13 @@ Current authorization boundary:
 
 | Operation | Credential/role |
 | --- | --- |
-| Collection, Generate Code, language, access-control, scheduler, and App Env | AI JWT |
-| `/_code/...` Code Registry | AI JWT |
-| `/plugin-export/...`, including code | AI JWT |
-| `/_gateway/...` configuration | AI JWT |
-| `/admin-roles/...` custom-role management | AI JWT |
+| Collection, Generate Code, language, access-control, scheduler, and App Env | AI JWT or API Key with required owner permissions and endpoint support |
+| `/_code/...` Code Registry | AI JWT or API Key with required owner permissions and endpoint support |
+| `/plugin-export/...`, including code | AI JWT or API Key with required owner permissions and endpoint support |
+| `/_gateway/...` configuration | AI JWT or API Key with required owner permissions and endpoint support |
+| `/admin-roles/...` custom-role management | AI JWT or API Key with required owner permissions and endpoint support |
 
-The project workflow deliberately requires an account whose roles include `ai`, even if another role could perform a subset of operations. Do not substitute an API Key, an `admin`-only account, or a `super`-only account. The AI JWT can maintain custom role definitions for the plugin, but assigning those roles to users through `/admin-users` remains an explicitly authorized administrator workflow.
+API Key access remains subject to each deployed endpoint and method, including `api_key_auth: false` restrictions. Never silently switch authentication methods on failure. User-account maintenance through `/admin-users` remains a separately authorized administrator workflow.
 
 ## Standard-versus-advanced decision
 

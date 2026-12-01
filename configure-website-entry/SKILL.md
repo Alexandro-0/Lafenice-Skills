@@ -1,6 +1,6 @@
 ---
 name: configure-website-entry
-description: 讓 Codex 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 設定 product plugin 的網站入口、網頁選單分類、前端路由與 API Gateway authentication。Use when adding or editing menu categories, attaching plugin HTML pages, or configuring Gateway auth_required using only the exact deployed URL. Require the exact project URL and role-ai account/password before development.
+description: 讓 Codex 在無 source-code access 的 production 環境中，透過 deployed LaFenice API 設定 product plugin 的網站入口、網頁選單分類、前端路由與 API Gateway authentication。Use when adding or editing menu categories, attaching plugin HTML pages, or configuring Gateway auth_required using only the exact deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
 ---
 
 # 網站入口設定
@@ -17,9 +17,9 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## 強制連線前置條件
 
-開始規劃或修改網站入口前，先用 `get-plugin-edit-access` 取得使用者明確提供的專案 URL 與 role: `ai` 帳號密碼，執行 RSA-OAEP-256 加密登入，並確認 `/auth-me` 包含 `ai`；缺少任一項就詢問並停止。不得使用 localhost、API Key、預設帳密或其他環境的憑證。
+開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
 
-使用加密登入取得的同一個 AI JWT 操作 `access-control`、`/_gateway/...` 與 `/_code/...`，並驗證 protected runtime route。access/refresh tokens 只保存在目前程序的記憶體中。
+使用已驗證的同一個 API Key 或 AI JWT 操作 `access-control`、`/_gateway/...` 與 `/_code/...`，並驗證 protected runtime route。access/refresh tokens 只保存在目前程序的記憶體中。
 
 ## 使用範疇
 
@@ -37,7 +37,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 - 要撰寫 Python handler 或 HTML iframe 頁面本身時，改用 `develop-plugin-code`。
 - 要建立 metadata-driven collection 時，改用 `manage-metadata-driven-collection`。
-- 還沒有完成 URL、role: `ai` 帳密與 JWT session 的能力檢查時，先用 `get-plugin-edit-access`。
+- 還沒有完成 URL 與 API Key／AI JWT 的能力檢查時，先用 `get-plugin-edit-access`。
 
 ## 核心觀念
 
@@ -50,7 +50,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 - Menu route 的 `auth_require` 只控制前端在開啟該 route 前是否要求已登入。
 - Menu category/route 的 `roles` 是前端入口 metadata；目前後端會用 category roles 過濾 `GET /access-control` 回傳樹，但 route roles 不等於 API 授權。
-- Gateway route 的 `auth_required` 決定是否驗證身分；本 skill 建立的 protected route 以 App Shell 使用者 JWT 或開發時的 AI JWT 驗證。
+- Gateway route 的 `auth_required` 決定是否驗證身分；本 skill 建立的 protected route 以 App Shell 使用者 JWT 或開發時的 API Key／AI JWT 驗證。
 - 若 endpoint 需要 role 級授權，必須在 Python handler 內檢查 `roles`，Gateway 本身只處理 token 驗證與把 `uid`、`roles` 傳給 handler。
 
 ## API 基本設定
@@ -336,7 +336,7 @@ DELETE /lafenice/api/_gateway/config/routes/orders-api/DELETE
 Authorization: Bearer <ai_access_token>
 ```
 
-若 endpoint 是 Code Registry Python module，可先在儲存 version 的 `gateway` metadata 設定 route；需要調整 method、handler、`auth_required` 或 plugin metadata 時，再用 AI JWT 呼叫 `/_gateway/config/routes/...`。
+若 endpoint 是 Code Registry Python module，可先在儲存 version 的 `gateway` metadata 設定 route；需要調整 method、handler、`auth_required` 或 plugin metadata 時，再用 API Key／AI JWT 呼叫 `/_gateway/config/routes/...`。
 
 ```json
 {

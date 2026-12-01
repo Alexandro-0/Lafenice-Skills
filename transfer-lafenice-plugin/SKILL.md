@@ -1,6 +1,6 @@
 ---
 name: transfer-lafenice-plugin
-description: Preview, export, inspect, import, and verify LaFenice product plugin tar.gz packages against deployed production systems with no source-code access. Use when Codex must move plugin-tagged collections, Code Registry modules, menu routes, custom roles, Language Pack entries, schedulers, App Env settings, and Gateway routes between LaFenice environments, resolve package warnings or conflicts, inspect a plugin archive, or record the final archive in a requirements document. Requires each exact project URL and separate role-ai account/password credentials before remote transfer work begins.
+description: Preview, export, inspect, import, and verify LaFenice product plugin tar.gz packages against deployed production systems with no source-code access. Use when Codex must move plugin-tagged collections, Code Registry modules, menu routes, custom roles, Language Pack entries, schedulers, App Env settings, and Gateway routes between LaFenice environments, resolve package warnings or conflicts, inspect a plugin archive, or record the final archive in a requirements document. Requires each exact project URL and separately authorized API Key or role-ai account/password credentials before remote transfer work begins.
 ---
 
 # Transfer a LaFenice Plugin
@@ -9,11 +9,9 @@ For a whole-system snapshot (Core source, all Registry modules, Plugins, and sys
 
 ## Enforce the connection gate
 
-Require the exact project URL and separate role: `ai` account/password credentials for every source or target environment before inspecting remote state or preparing a transfer. If any value is absent, ask and stop. Never infer localhost, use an API Key, or reuse credentials across environments without explicit authorization.
+Before remote work, use `get-plugin-edit-access` with the exact environment URL and either an authorized API Key or the existing role: `ai` account/password login. Verify identity and required endpoint capabilities using its selected authentication method. API Keys do not require an additional password or `ai` owner role; owner permissions, tenant binding, and endpoint rules still apply. Keep secrets in secure environment variables or process memory and never silently switch credentials after failure.
 
-Run `get-plugin-edit-access` for each environment. Encrypt each password with that environment's current RSA-OAEP-256 public key, log in, verify `/auth-me` includes `ai`, and retain each access/refresh token pair only in its own in-memory session. Use the resulting AI JWT for candidates, preview, download, import, Code Registry recovery, and post-transfer protected runtime verification.
-
-Do not fall back to API Keys, default accounts, deployment files, source repositories, container access, or an inherited browser session. Browser control may be used only for explicit post-transfer UI acceptance testing against the user-provided URL; it is not a substitute for API authentication.
+For transfers, verify each environment separately and keep credentials separate. Browser acceptance uses an authorized interactive login; an API Key is not a browser session. `/admin-users` remains a separately authorized administrator workflow.
 
 ## Read the package contract
 
@@ -36,7 +34,7 @@ Read [references/package-contract.md](references/package-contract.md) before cre
 3. Review conflicts and warnings. Default to `overwrite=false`.
 4. Obtain explicit user authorization before using `overwrite=true`; it can replace code, configuration, routes, menu nodes, roles, language, schedules, and App Env values.
 5. Call `/plugin-export/import/apply` and record created/updated/skipped counts.
-6. Read back every imported Code Registry module and latest version. Some deployed versions may create module metadata but return `Code module '<key>' has no version payload.` If detected, do not claim success. With the user's existing import authorization and target AI JWT, restore each original version from the untouched archive's `payload/code_versions.json` through Code Registry, or stop and report a deployment compatibility issue.
+6. Read back every imported Code Registry module and latest version. Some deployed versions may create module metadata but return `Code module '<key>' has no version payload.` If detected, do not claim success. With the user's existing import authorization and target API Key or AI JWT, restore each original version from the untouched archive's `payload/code_versions.json` through Code Registry, or stop and report a deployment compatibility issue.
 7. Smoke-test protected runtime Gateway endpoints using the target AI access token.
 8. If the plugin has UI, sign in explicitly through a browser at the exact target URL and verify its App Shell menu, page, locale/theme behavior, and primary flow. Never reuse an old signed-in tab as transfer authorization or extract tokens from browser storage.
 9. Report environment-specific follow-up work, especially redacted App Env values, user-role assignments, uploaded files, and business data that are intentionally absent.

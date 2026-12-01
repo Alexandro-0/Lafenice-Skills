@@ -1,27 +1,26 @@
 ---
 name: get-plugin-edit-access
-description: Establish and verify production access for LaFenice product-plugin development when no application source code or repository is available. Use before remote planning or implementation to require the deployed project URL and role-ai account/password, discover the API base, perform RSA-OAEP-256 login, verify the ai role, protect credentials and tokens, and preflight plugin-development endpoints.
+description: Establish and verify production access for LaFenice product-plugin development when no application source code or repository is available. Use before remote planning or implementation to verify the deployed project URL with an authorized API Key or role-ai account/password, discover the API base, and preflight plugin-development endpoints.
 ---
 
 # Get LaFenice Plugin Edit Access
 
 ## Apply the mandatory gate
 
-Before starting remote plugin planning or development, require all of:
+Before remote plugin work, require the exact project URL and environment, plus either:
 
-1. The exact project URL and environment name.
-2. The account of a LaFenice user whose roles include the required `ai` role.
-3. That account's password, supplied through secure input or the `LAFENICE_AI_PASSWORD` environment variable. Prefer `LAFENICE_AI_ACCOUNT` for the account value.
+- An authorized API Key supplied securely through `LAFENICE_API_KEY` (or a named environment variable).
+- A user account and password through `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD`; this login must verify that `/auth-me` includes `ai`. Admin-only or super-only password logins do not replace this existing AI login workflow.
 
-If any value is unavailable, ask the user and stop. Require the deployed application URL, not a source-repository or container-registry URL. Do not substitute localhost, deployment files, a previous environment, a guessed project root, an API Key, a default account, or an inherited browser session. Do not inventory remote state, design implementation details, generate artifacts, or call project APIs before this gate is satisfied.
+Use the method the user supplied or selected. API Key development does not require an additional account/password or an `ai` owner role: permissions come from the owner's current roles, Key status/expiry, tenant binding, and each endpoint's authorization. Verify `/auth-me` and the protected endpoints required by the task before proceeding. Do not infer write permission from a successful GET alone.
 
-The account may have other roles, but `/auth-me` must include `ai`. Do not accept `admin`-only or `super`-only credentials as equivalent.
+If required connection information is unavailable, ask for the missing information and stop remote work. Use the exact supplied deployment URL; do not invent localhost, another environment, default credentials, or an inherited browser session. Offline source/documentation work does not require remote credentials. Never silently switch authentication methods after a failure.
 
 ## Protect credentials and tokens
 
-- Never write the account password, encrypted password, access token, or refresh token into a deliverable, skill, plugin source, scheduler payload, App Env example, log, diff, URL, command-line argument, or final response.
+- Never write the API Key, account password, encrypted password, access token, or refresh token into a deliverable, skill, plugin source, scheduler payload, App Env example, log, diff, URL, command-line argument, or final response.
 - Prefer a secure secret mechanism or process-scoped environment variables. Never echo, partially print, or return a secret.
-- Fetch the current public key and send only an RSA-OAEP/SHA-256 ciphertext to `/auth-login`; never send the plain password in a request body.
+- For account/password login, fetch the current public key and send only an RSA-OAEP/SHA-256 ciphertext to `/auth-login`; never send the plain password in a request body.
 - Use HTTPS for non-local environments. Reject TLS errors rather than disabling certificate verification.
 - Keep source and target credentials and tokens separate. Never reuse one environment's credentials on another environment without explicit authorization.
 - Keep access and refresh tokens only in the active in-memory process. Clear them when work finishes.
@@ -41,38 +40,55 @@ If one browser surface cannot reach a local exact origin, keep the same URL and 
 
 When the user explicitly asks to repair a local TLS/reverse-proxy problem, first identify the process that actually owns the requested port before editing any Nginx or proxy configuration. A configured Nginx directory does not prove Nginx owns the listener; Docker, another proxy, or the application may own it. Trust/install only the public certificate needed by the client trust store. Do not copy, export, or expose the private key unless the user explicitly authorizes a server certificate change and the verified listener requires it. Re-run the exact-origin TCP, TLS, `/ping`, and browser checks after the repair.
 
-## Normalize, login, and preflight
+## Normalize, authenticate, and preflight
 
 Run the dependency-free Node 18+ script `scripts/preflight_ai_login.mjs` with the user-provided production URL. Add `--probe` values for protected GET endpoints needed by the selected workflow, such as `collection-config`, `_code/modules`, `language-pack`, `access-control`, `scheduler`, `app-env`, `admin-roles`, or `plugin-export/candidates?section=code`.
 
 ```powershell
 # LAFENICE_AI_ACCOUNT and LAFENICE_AI_PASSWORD are already populated by approved secure input.
-node plugin_skills/get-plugin-edit-access/scripts/preflight_ai_login.mjs `
+node lfx_plugin_skills/get-plugin-edit-access/scripts/preflight_ai_login.mjs `
   --project-url 'https://example.test/lafenice' `
   --probe 'collection-config' `
   --probe '_code/modules'
 ```
 
-The script confirms `/ping`, fetches `/auth-password-public-key`, encrypts the UTF-8 password with RSA-OAEP/SHA-256, logs in through `/auth-login`, verifies `/auth-me`, and probes requested endpoints with `Authorization: Bearer <access_token>`. It fails closed unless `roles` includes `ai`.
+In the default `--auth ai` mode, the script confirms `/ping`, fetches `/auth-password-public-key`, encrypts the UTF-8 password with RSA-OAEP/SHA-256, logs in through `/auth-login`, verifies `/auth-me`, and probes requested endpoints with `Authorization: Bearer <access_token>`. This mode fails closed unless `roles` includes `ai`.
 
-The script uses only Node built-ins and needs no LaFenice source tree, Python environment, or installed package. It never prints the password or tokens. It intentionally discards its tokens when the process exits; actual development should repeat the same login sequence inside one persistent in-memory process and retain tokens only there.
+For API Key development, select the mode explicitly (the historical filename remains compatible):
+
+```powershell
+# LAFENICE_API_KEY is already populated through secure input.
+node lfx_plugin_skills/get-plugin-edit-access/scripts/preflight_ai_login.mjs `
+  --project-url 'https://example.test/lafenice' `
+  --auth api-key `
+  --probe '_code/modules' `
+  --probe 'collection-config'
+```
+
+Use `--api-key-env NAME` for a different variable name; never pass the Key value on the command line. API Key mode sends only `X-API-Key`, skips password login and refresh, verifies `/auth-me`, and probes the selected protected GET endpoints (default: `_code/modules`). It does not require the owner's roles to include `ai`. The summary reports `auth_method`, endpoint statuses, and `required_role_verified: null` for API Key mode. Both modes fail preflight on rejected probes. A public `/ping` success alone is insufficient.
+
+The script uses only Node built-ins and needs no LaFenice source tree, Python environment, or installed package. It never prints the password or tokens. It intentionally discards its tokens when the process exits; account/password development should repeat the same login sequence inside one persistent in-memory process and retain tokens only there.
 
 If login returns `400 password_ciphertext is invalid.`, fetch a fresh public key and retry encryption/login once. Do not retry invalid credentials repeatedly.
 
-## Use and refresh the AI session
+## Use the selected authentication method
 
 For authorized remote mutations, follow [development activity tracking](references/change-activities.md)
-after login. Create one owner-bound task when supported and use its header for
+after authentication. Create one owner-bound task when supported and use its header for
 subsequent API operations. Report missing support explicitly; do not establish
 a remote session solely for tracking offline or documentation-only work.
 
-Send the access token on every protected backend call:
+For account/password mode, send the access token on protected backend calls:
 
 ```http
 Authorization: Bearer <ai_access_token>
 ```
 
-On the first `401` caused by access-token expiry, call `POST /auth-refresh` once with the in-memory refresh token, replace both rotated tokens in memory, and retry the original request once. If refresh fails, stop and request a fresh authorized login. Do not silently fall back to API Keys or another user's session.
+In account/password mode, on the first `401` caused by access-token expiry, call `POST /auth-refresh` once with the in-memory refresh token, replace both rotated tokens in memory, and retry the original request once. If refresh fails, stop and request a fresh authorized login. Do not silently switch credentials or authentication methods.
+
+For API Key mode, send `X-API-Key: <api_key>` on protected backend calls. The backend also supports `Authorization: ApiKey <api_key>`; choose one header, never combine it with Bearer or send both headers. API Keys have no refresh flow. On 401, stop the affected operation and report invalid, expired, revoked, or unsupported authentication; on 403, report insufficient owner/tenant/endpoint permissions. Do not weaken Gateway rules or elevate roles. Endpoints configured with `api_key_auth: false` still require their supported JWT workflow. API Key management itself requires an administrator JWT.
+
+An API Key is not a browser login. If UI acceptance needs an interactive account, obtain a separately authorized test login; keep API work and any unverified UI checks clearly reported.
 
 Use a browser session only for UI acceptance testing after API authentication succeeds. Open the exact user-provided deployment origin, verify it before entering credentials, and sign in explicitly; do not extract tokens from browser storage or treat an old signed-in tab as authorization for API mutation.
 
@@ -89,7 +105,11 @@ custom role. They do not expand the AI development session's privileges.
 Before handing off to another plugin skill, summarize without secrets:
 
 - Confirmed environment and API base.
-- Successful encrypted login and verified `ai` role.
+- Selected authentication method; verified `ai` role for password login, or verified API Key identity and endpoint capabilities for Key mode.
 - Protected probes and their status.
 - Any operation blocked by service rules, especially admin-only user-account maintenance under `/admin-users`.
-- Never include the account, password, ciphertext, access token, or refresh token.
+- Never include the API Key, account, password, ciphertext, access token, or refresh token.
+
+## Validate script changes
+
+Run `node --test lfx_plugin_skills/get-plugin-edit-access/scripts/*.test.mjs` from the bundle parent directory. Tests mock HTTP responses and do not contact a deployment.
