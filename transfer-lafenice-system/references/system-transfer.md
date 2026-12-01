@@ -1,4 +1,4 @@
-# 系統移轉契約（v1）
+# 系統移轉契約（schema 1）
 
 本文件供獨立安裝的 skills 使用，不要求 skills 同時帶有 Backend 原始碼。若有匹配版本 checkout，可核對 `LaFeniceBackend/docs/system_transfer.md`、`system_transfer.py` 及 `services/system_snapshot.py`；實際部署缺少功能時應報告版本限制，不改走 Plugin API。
 
@@ -31,7 +31,9 @@
 | --- | --- |
 | `POST /system-transfer/export/prepare` | JSON `{"include_history": false}`（預設）；`true` 帶完整歷史。回傳 manifest、bytes、download_token 等。 |
 | `GET /system-transfer/export/download/{token}` | 下載該次準備的不可變封裝；token 綁定同一使用者，並重新驗證角色及期限。 |
-| `POST /system-transfer/import/preview` | multipart 欄位 `file`；唯讀驗證，不連線任何目標 DB、不執行封裝程式。 |
+| `POST /system-transfer/import/preview` | multipart 欄位 `file`；不連線任何目標 DB、不執行封裝程式。新版在設定匯入環境時另暫存驗證過的原始封裝，回傳 `import_token`、`import_enabled`、`expires_in` 與 `target`。 |
+| `POST /system-transfer/import/{token}/apply` | 新版限定；JSON `{"snapshot_id":"<檢查所得 id>"}`，回傳 HTTP 202 與工作狀態。只建立全新資料庫／目錄。 |
+| `GET /system-transfer/import/{token}/status` | 新版限定；查詢 `ready`／`running`／`complete`／`failed`，成功含 `result` 路徑，失敗含不暴露連線秘密的 `error`。 |
 
 預設 manifest `code_history=latest_referenced`；完整歷史為 `all`。`source_version_count` 與 `omitted_version_count` 說明原始／省略版本數。固定舊版及其遞迴依賴仍保留。
 
@@ -50,6 +52,20 @@ python system_transfer.py inspect --archive system.tar.gz
 `inspect` 不連 DB，會驗證路徑、內容與 checksum 等契約；不要自行解壓執行未檢查封裝。限制為壓縮 256 MiB、展開 1 GiB、單檔 512 MiB、20,000 檔。Checksum 只能驗證完整性，不能證明發布者可信。
 
 ## 新環境還原
+
+### 網頁匯入獨立新環境
+
+在提供匯入 API 的 backend 設定 `SYSTEM_RESTORE_MONGO_URI` 指向明確辨識的獨立 MongoDB replica set，並重新載入 backend。`SYSTEM_RESTORE_ROOT` 可指定主機上的非公開私有目錄，預設為 backend 的 `storage/system-restores`。不得因設定缺少而沿用來源連線，也不能將測試用連線寫進既有正式設定。更動服務設定或重啟需在使用者本次授權範圍內。
+
+1. 「匯入系統」選擇可信 `.tar.gz`／`.tgz`，執行「檢查套件」。檢查成功只代表封裝有效；舊版沒有 `import_token` 或新版 `import_enabled=false` 時，不能宣稱可以執行匯入。
+2. 核對 manifest 與 `target.database`。資料庫名稱為伺服器產生的 `lafenice_restore_<uuid>`；Web 不接受客戶端傳入 DB 名稱、MongoDB URI 或輸出路徑。目標即使碰巧存在且非空也會被拒絕，不會覆寫。
+3. 確認僅建立新環境後，以檢查所得 token 與 snapshot ID 執行 apply。HTTP 202 只表示工作已接受，必須查詢 status 至 `complete` 或 `failed`，不能把接受工作視為匯入成功。
+4. 斷線或重複點擊時查詢原 token；相同 token 的再次 apply 回傳同一工作，不會建立第二份還原。失敗後先診斷，再重新 preview 取得新目標，不能清空失敗 DB 或移除 marker 強制重試。
+5. 成功結果含 `output`（新程式目錄）、`environment_file`（新環境設定路徑）及 `activation_required=true`。Web 建立 `<uuid>/source` 與同層 `restore.env`；設定檔含目標連線與新 JWT／App Env 加密秘密，需保留並限制檔案權限，不能公開或貼出其內容。這與 CLI 的佔位 `restore.env.example` 不同。
+
+token 綁定使用者與 worker，待執行檢查有效 30 分鐘；完成／失敗結果另保留 30 分鐘，每 worker 最多三筆暫存／結果及一個執行中匯入。多 worker 需 sticky routing。狀態存在程序記憶體；重啟可能中斷工作且令 token 失效，先檢查目標 `_system_restore` marker 與報告，不盲目重做。新環境不會自動啟用或執行匯入程式；依下方啟動規則另行驗收。
+
+### CLI 還原
 
 先建立獨立 MongoDB replica set 與完全空白的資料庫。不要先啟動 LaFenice，以免 seed collections。輸出目錄須尚不存在。確認實際目標不是來源或既有部署；只換資料庫顯示名稱不足以證明 Docker volumes 或外部服務已隔離。
 

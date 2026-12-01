@@ -45,6 +45,8 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 選用 EM-UI 的布局或元件仍須遵守上述配色規則。例如「只參考 EM-UI 的表格」可採用其列高、欄寬與間距；表頭、資料列、分隔線及滑鼠移入狀態仍依 app shell 配色。只有使用者特別指定採用 EM-UI 色票時，才在指定範圍採用該色票。
 
+實作與檢查色彩變數時，參考 [App Shell 色彩契約](references/app-shell-colors.md)，包含主按鈕、錯誤提示、陰影與獨立測試預覽；不要用未定義 token 搭配固定色值，讓畫面看似有使用主題、實際卻忽略設定。
+
 預設沿用專案的 UI 規範。新增頁面或重新設計版面時，若視覺方向尚未決定，可以問一次「這頁要沿用專案樣式，還是參考 EM-UI 的版面或元件？」使用者未選用時沿用專案樣式即可；局部修正無須例行詢問。
 
 使用者明確選用，或已確認的設計規格指定 EM-UI 時，才讀取[隨附設計參考](references/em-ui/current.html)。先找 `AGENT BUILD CONTRACT`，再依任務搜尋 `Forms`、`Tables` 或 `Page composition` 等章節。只取選定的布局或元件，以頁面所需的 HTML、CSS 和互動實作。保留專案指定的品牌、配色、語系與 LaFenice runtime 契約；不要整頁複製展示頁或將其載為執行期依賴。

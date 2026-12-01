@@ -5,7 +5,7 @@ description: Preview, export, inspect, import, and verify LaFenice product plugi
 
 # Transfer a LaFenice Plugin
 
-For a whole-system snapshot (Core source, all Registry modules, Plugins, and system settings without application data), use [transfer-lafenice-system](../transfer-lafenice-system/SKILL.md). System snapshots have a separate route and API; do not pass them to Plugin preview/apply or this skill's archive inspector. System restore v1 is offline and requires a fresh environment.
+For a whole-system snapshot (Core source, all Registry modules, Plugins, and system settings without application data), use [transfer-lafenice-system](../transfer-lafenice-system/SKILL.md). System snapshots have a separate route and API; do not pass them to Plugin preview/apply or this skill's archive inspector. System restore requires a fresh environment, through the isolated web-import API when supported/configured or the offline Core CLI.
 
 ## Enforce the connection gate
 

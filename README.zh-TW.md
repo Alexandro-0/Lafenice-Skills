@@ -119,7 +119,7 @@ Code Registry、MDC 與 MongoDB 的關係，以及 Core / Plugin 的分工。
 
 ## Skills 一覽
 
-整套系統移轉請使用 `$transfer-lafenice-system`：匯出來源、檢查封裝，再還原到全新環境。網頁操作僅限 `super`／`ai`，網頁匯入頁只檢查封裝；實際還原使用具備目標資料庫存取權的離線 Core CLI。預設保留最新／目前與被引用版本，完整歷史可另選。
+整套系統移轉請使用 `$transfer-lafenice-system`：匯出來源、檢查封裝，再還原到全新環境。網頁操作僅限 `super`／`ai`；新版 backend 設定獨立 `SYSTEM_RESTORE_MONGO_URI` 後可執行網頁匯入，舊版或未設定時僅能檢查。也可使用具備目標資料庫存取權的離線 Core CLI。兩者都不合併或覆寫既有資料庫。預設保留最新／目前與被引用版本，完整歷史可另選。
 
 ### 規劃與核心開發
 
@@ -152,7 +152,7 @@ Code Registry、MDC 與 MongoDB 的關係，以及 Core / Plugin 的分工。
 
 | Skill | 適用工作 |
 | --- | --- |
-| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | 匯出／檢查不含應用資料的系統快照；將 Core source、全部 Registry 模組、Plugins 與系統設定還原到全新環境，並進行隔離驗證。 |
+| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | 匯出／檢查不含應用資料的系統快照；以已設定的隔離網頁匯入或 Core CLI 還原到全新環境，並以小型假資料驗證。 |
 | [`explain-lafenice-architecture`](explain-lafenice-architecture/SKILL.md) | 架構導覽、元件責任、資料流與 Core / Plugin 邊界說明。 |
 | [`install-lafenice`](install-lafenice/SKILL.md) | 下載最新 ZIP，依客戶自訂名稱安裝或更新，沿用登記的正式設定與資料。 |
 | [`manage-custom-containers`](manage-custom-containers/SKILL.md) | 在既有實例建立、更新與移除自訂容器，匯入匯出 Compose，並唯讀查詢機器與容器狀態。 |

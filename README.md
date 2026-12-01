@@ -118,7 +118,7 @@ Code Registry, MDC, and MongoDB work together, and how Core and Plugins divide r
 
 ## Skills catalog
 
-For whole-system migration, use `$transfer-lafenice-system`: export the source, inspect the snapshot, and restore only into a fresh environment. Web operations require `super` or `ai`; the web import tab only inspects packages. Applying a restore uses the offline Core CLI with destination database access. Default exports keep latest/current and referenced versions; full history is optional.
+For whole-system migration, use `$transfer-lafenice-system`: export the source, inspect the snapshot, and restore only into a fresh environment. Web operations require `super` or `ai`. Newer backends support isolated web import with an explicit `SYSTEM_RESTORE_MONGO_URI`; older or unconfigured deployments only inspect packages. The offline Core CLI remains available with destination database access. Neither mode merges into or overwrites existing databases. Default exports keep latest/current and referenced versions; full history is optional.
 
 ### Planning and core development
 
@@ -150,7 +150,7 @@ For whole-system migration, use `$transfer-lafenice-system`: export the source, 
 
 | Skill | Use it for |
 | --- | --- |
-| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | Export and inspect system snapshots without application data; restore Core source, all Registry modules, Plugins, and system settings into a fresh environment, with isolated verification. |
+| [`transfer-lafenice-system`](transfer-lafenice-system/SKILL.md) | Export and inspect data-free system snapshots; restore into fresh environments through configured isolated web import or the Core CLI, with small-fixture verification. |
 | [`explain-lafenice-architecture`](explain-lafenice-architecture/SKILL.md) | Explain architecture, component responsibilities, data flows, and the Core / Plugin boundary. |
 | [`manage-plugin-users`](manage-plugin-users/SKILL.md) | API registration, custom-profile user maintenance UI, and optional super-granted tenant-scoped account management for custom App Shell roles. |
 | [`install-lafenice`](install-lafenice/SKILL.md) | Download the latest ZIP; install or upgrade a customer-named instance using its registered settings and data. |
