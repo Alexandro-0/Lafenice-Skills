@@ -5,6 +5,8 @@ description: Manage custom Docker containers in an existing LaFenice instance. U
 
 # 管理 LaFenice 自訂容器
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 從目標實例「開發工具」的「自訂容器」或「機器與容器狀態」操作。使用 API 時，沿用該實例已授權的使用者工作階段與 API base。先釐清使用者指定的是哪個實例，所有查詢和變更都留在該實例。監控不可用時回報原因，勿改查本機 Docker 或另一個 dev 環境。
 
 - **只查狀態**：讀取機器快照，依其涵蓋範圍、採樣時間及可用欄位回答。要找某個已部署服務時，用 Compose project 和實際容器名稱比對。監控能看見的容器可能由其他工具管理；執行變更前須在自訂部署清單找到對應記錄。

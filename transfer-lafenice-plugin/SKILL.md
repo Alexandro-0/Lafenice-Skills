@@ -5,6 +5,8 @@ description: Preview, export, inspect, import, and verify LaFenice product plugi
 
 # Transfer a LaFenice Plugin
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 For a whole-system snapshot (Core source, all Registry modules, Plugins, and system settings without application data), use [transfer-lafenice-system](../transfer-lafenice-system/SKILL.md). System snapshots have a separate route and API; do not pass them to Plugin preview/apply or this skill's archive inspector. System restore requires a fresh environment, through the isolated web-import API when supported/configured or the offline Core CLI.
 
 ## Enforce the connection gate

@@ -5,6 +5,8 @@ description: Build, upload, test, and export a LaFenice product plugin against a
 
 # Build a Production LaFenice Plugin
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 For authorized remote mutations, use [development activity tracking](../get-plugin-edit-access/references/change-activities.md)
 to group this build's API changes into one task. Reuse an existing task for the same
 owner, environment and active tenant; close it with the actual validation outcome.

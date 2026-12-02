@@ -5,6 +5,8 @@ description: 將使用者提供的外部資料格式或 schema 轉為 LaFenice m
 
 # 將外部資料結構轉為 MDC
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 ## 保持 conversion 與 deployment 分離
 
 只分析與轉換使用者提供的結構，不呼叫 LaFenice deployment、不要求 URL/帳密、不建立 collection。若使用者同時要求實際建立或修改 MDC，先完成本 skill 的 conversion package，再交給 `manage-metadata-driven-collection`；遠端步驟必須遵守該 skill 的 production gate。

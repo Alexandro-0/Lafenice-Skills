@@ -5,6 +5,8 @@ description: 在無法查看 LaFenice backend/frontend source code 的 productio
 
 # 開發 Plugin 程式碼
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 ## Keep existing project specifications current
 
 When the authorized environment has a project in the knowledge center, use
@@ -505,29 +507,6 @@ async function loadHistory() {
 - 儲存後呼叫實際 Gateway endpoint 驗證 API 與 HTML route。
 - 若有 UI，使用 browser 開啟使用者提供的 exact project URL、明確登入並從 App Shell menu 驗證頁面；不要用既有 browser session 代替 API 授權，也不要從 browser storage 抽取 token。
 
-## UTF-8 API request rule
-
-When sending API requests that may contain Chinese or any non-ASCII text, always preserve UTF-8 explicitly.
-This rule overrides older examples in this skill that show `-ContentType "application/json"` without `charset=utf-8` or that pass non-ASCII JSON strings directly as `-Body`.
-
-PowerShell:
-- Prefer building JSON first, then send UTF-8 bytes.
-- Use `Content-Type: application/json; charset=utf-8`.
-- Do not pass a non-ASCII JSON string directly to `Invoke-RestMethod -Body` with only `-ContentType "application/json"`; Windows PowerShell can encode the request body incorrectly.
-
-```powershell
-$json = $payload | ConvertTo-Json -Depth 40
-$bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-
-Invoke-RestMethod `
-  -Uri $Uri `
-  -Method Post `
-  -Headers $Headers `
-  -ContentType "application/json; charset=utf-8" `
-  -Body $bodyBytes
-```
-
-For `PATCH` requests, use the same pattern with `-Method Patch`.
 
 ## Core 原生 SEO
 

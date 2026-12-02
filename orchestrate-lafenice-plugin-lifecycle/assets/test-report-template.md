@@ -20,6 +20,10 @@ Do not include passwords, tokens, secret settings, or sensitive business/test re
 
 Cover relevant success, validation, authentication, authorization, conflict, empty/loading/error, locale, theme, and responsive cases.
 
+## Unicode integrity
+
+For changed text, record source vs saved-version/field equality and runtime display results separately. Cover Traditional Chinese, Japanese, emoji, rare Han characters and combining marks in isolated fixtures. Include UTF-8 file and shell boundaries; for transfer tasks compare exported/imported content as well. Record only safe hashes, field paths and results, never credentials or full sensitive payloads. HTTP success, valid JSON and archive checksums alone do not establish source-text integrity. Mark unavailable remote/browser checks unverified.
+
 ## Environment and role limitations
 
 - `<unavailable account, unverified role, browser limitation, or none>`

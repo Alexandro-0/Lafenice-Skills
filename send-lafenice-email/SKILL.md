@@ -5,6 +5,8 @@ description: 透過 LaFenice 已設定的 Gmail 整合 API 寄送單一或逗號
 
 # 透過 LaFenice 寄送 Email
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 ## 使用前確認
 
 - 使用使用者指定的環境 URL 與既有授權，不猜測 host、project root 或預設帳密。API base 從該環境的 runtime config 或既有已驗證連線取得，可能為 `/api` 或 `/<project-root>/api`。

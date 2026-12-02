@@ -5,6 +5,8 @@ description: 讓 Codex 在無 source-code access 的 production 環境中，透�
 
 # 網站入口設定
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 ## Keep existing project specifications current
 
 When the authorized environment has a project in the knowledge center, use
@@ -199,8 +201,8 @@ Invoke-RestMethod `
   -Uri "$ApiBase/access-control" `
   -Method Patch `
   -Headers $Headers `
-  -ContentType "application/json" `
-  -Body $body
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
 ```
 
 ## 將網頁 Endpoint 加入指定 Menu Category
@@ -325,8 +327,8 @@ Invoke-RestMethod `
   -Uri "$ApiBase/_gateway/config/routes/$([uri]::EscapeDataString($endpoint))/$method" `
   -Method Patch `
   -Headers $Headers `
-  -ContentType "application/json" `
-  -Body $routeBody
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($routeBody))
 ```
 
 刪除某個 method：
@@ -437,29 +439,6 @@ Gateway GET 設定中的 `routing_warnings` 會列出遮蔽；兩個有重疊可
 資料授權必須使用 backend uid/roles/tenant，不能信任 slug 或 UI auth_require。
 - `403 ... requires admin or ai role`：目前 JWT 的有效角色不足；重新確認 `/auth-me` 包含 `ai`。
 
-## UTF-8 API request rule
-
-When sending API requests that may contain Chinese or any non-ASCII text, always preserve UTF-8 explicitly.
-This rule overrides older examples in this skill that show `-ContentType "application/json"` without `charset=utf-8` or that pass non-ASCII JSON strings directly as `-Body`.
-
-PowerShell:
-- Prefer building JSON first, then send UTF-8 bytes.
-- Use `Content-Type: application/json; charset=utf-8`.
-- Do not pass a non-ASCII JSON string directly to `Invoke-RestMethod -Body` with only `-ContentType "application/json"`; Windows PowerShell can encode the request body incorrectly.
-
-```powershell
-$json = $payload | ConvertTo-Json -Depth 40
-$bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-
-Invoke-RestMethod `
-  -Uri $Uri `
-  -Method Post `
-  -Headers $Headers `
-  -ContentType "application/json; charset=utf-8" `
-  -Body $bodyBytes
-```
-
-For `PATCH` requests, use the same pattern with `-Method Patch`.
 
 ## Core 原生 SEO
 

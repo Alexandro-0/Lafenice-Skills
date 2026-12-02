@@ -5,6 +5,8 @@ description: 讓 Codex 在無 source-code access 的 production 環境中，透�
 
 # 語言設定
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 ## 強制連線前置條件
 
 開始遠端工作前，使用 `get-plugin-edit-access` 驗證使用者提供的專案 URL，以及 API Key 或原有 role: `ai` 帳密登入。依該 skill 完成身分與所需端點檢查；API Key 不另要求帳密或 `ai` 角色，權限依 owner、租戶及端點規則判斷。憑證只留在安全環境變數／目前程序記憶體，不寫入檔案或回覆，不在失敗後擅自切換認證方式。
@@ -156,8 +158,8 @@ Invoke-RestMethod `
   -Uri "$ApiBase/language-pack" `
   -Method Post `
   -Headers $Headers `
-  -ContentType "application/json" `
-  -Body $body
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
 ```
 
 如果 key 已存在，`POST` 會回傳 `409`。這時應改用 `PATCH /language-pack/{key}` 更新既有 item。
@@ -182,8 +184,8 @@ Invoke-RestMethod `
   -Uri "$ApiBase/language-pack/$([uri]::EscapeDataString($key))" `
   -Method Patch `
   -Headers $Headers `
-  -ContentType "application/json" `
-  -Body ($item | ConvertTo-Json -Depth 20)
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes(($item | ConvertTo-Json -Depth 20)))
 ```
 
 批次更新可用同一個 `PATCH /language-pack`，payload 使用 `items`：
@@ -256,8 +258,8 @@ Invoke-RestMethod `
   -Uri "$ApiBase/style-settings" `
   -Method Patch `
   -Headers $Headers `
-  -ContentType "application/json" `
-  -Body $body
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
 ```
 
 `defaultLocale` 支援英數、`_`、`-`。前端會把 `zhTW` 與 `zh-TW` 這類差異做 normalization，但新增設定時應優先使用目前系統已出現的 locale key。
@@ -350,27 +352,3 @@ function applyRuntimeContext(context) {
 5. 每筆 plugin 文案都帶上 `plugin` 欄位，空值則省略。
 6. 如需改預設語言，讀取 `GET /style-settings`，保留完整 `project`、`theme`，只調整 `language.defaultLocale` 後 `PATCH /style-settings`。
 7. 驗證：重新 `GET /language-pack/{key}`、`GET /style-settings`，並確認前端目前 locale 可以解析到對應文案。
-
-## UTF-8 API request rule
-
-When sending API requests that may contain Chinese or any non-ASCII text, always preserve UTF-8 explicitly.
-This rule overrides older examples in this skill that show `-ContentType "application/json"` without `charset=utf-8` or that pass non-ASCII JSON strings directly as `-Body`.
-
-PowerShell:
-- Prefer building JSON first, then send UTF-8 bytes.
-- Use `Content-Type: application/json; charset=utf-8`.
-- Do not pass a non-ASCII JSON string directly to `Invoke-RestMethod -Body` with only `-ContentType "application/json"`; Windows PowerShell can encode the request body incorrectly.
-
-```powershell
-$json = $payload | ConvertTo-Json -Depth 40
-$bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-
-Invoke-RestMethod `
-  -Uri $Uri `
-  -Method Post `
-  -Headers $Headers `
-  -ContentType "application/json; charset=utf-8" `
-  -Body $bodyBytes
-```
-
-For `PATCH` requests, use the same pattern with `-Method Patch`.

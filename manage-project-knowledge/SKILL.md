@@ -5,6 +5,8 @@ description: Read and maintain LaFenice development projects, versioned requirem
 
 # Manage LaFenice Project Knowledge
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 Use the development project as the outer scope. A project may cover Core and multiple Plugins; role, data, API, page, navigation and scheduler documents can be shared across its features.
 
 ## Find the working context

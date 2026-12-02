@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import tarfile
+import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -121,6 +122,8 @@ def inspect(path: Path) -> dict[str, Any]:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="strict")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--files", action="store_true", help="include the archive file list")

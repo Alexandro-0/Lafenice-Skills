@@ -5,6 +5,8 @@ description: Configure and verify LaFenice Core native SEO, existing public HTML
 
 # Core 原生 SEO
 
+涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
+
 新部署先讀 capability：v4 有 `independent_publication:true` 時，新增獨立公開頁優先使用
 `published-html-v1` / `delivery:api`。讀 [獨立公開頁](references/independent-publication.md)，
 儲存 → render → preview → reviewed publish → 匿名驗證；公開頁不包含 App Shell。

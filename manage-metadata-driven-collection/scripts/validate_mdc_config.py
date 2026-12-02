@@ -518,6 +518,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8-sig" if stream is sys.stdin else "utf-8", errors="strict")
     args = parse_args()
     try:
         if args.config == "-":
@@ -525,7 +527,7 @@ def main() -> int:
         else:
             with Path(args.config).open("r", encoding="utf-8-sig") as handle:
                 root = json.load(handle)
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         print(f"ERROR: cannot read config JSON: {exc}", file=sys.stderr)
         return 2
 
