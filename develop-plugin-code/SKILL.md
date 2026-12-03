@@ -149,10 +149,10 @@ POST {ApiBase}/collection-config/generate-code
 Authorization: Bearer <ai_access_token>
 Content-Type: application/json
 
-{"key": "orders"}
+{"key": "orders", "generate": {"data_management": true, "history": true}}
 ```
 
-Generate Code 會依 collection 的 `generate` 設定產生常規基線：`data_management: true` 產生主 API 與主 page，`history: true` 產生 `history_api` 與 `history_page`。常規 CRUD/history 優先使用這四個 generated modules；只有需求超出生成能力時，才以同一 `plugin` 的 companion module 或自訂新版本擴充。
+Generate Code 會依產碼 request 的 `generate` 選項產生常規基線：`data_management: true` 產生主 API 與主 page，`history: true` 產生 `history_api` 與 `history_page`。常規 CRUD/history 優先使用這四個 generated modules；只有需求超出生成能力時，才以同一 `plugin` 的 companion module 或自訂新版本擴充。
 
 ## HTML 端規範
 
@@ -168,6 +168,8 @@ HTML Code Registry module 是被 App Shell 放進 iframe 的完整 HTML。不要
 6. Active tenant 切換會更新 access token；token 改變時清除 tenant-sensitive cache、取消/忽略舊 request 結果並重新載入。目前 token 不得與前一 tenant 的 records 混用。
 
 ### HTML 範例與表格版面基準
+
+生成或擴充 MDC CRUD/history 時，另讀 [references/mdc-generated-pages.md](references/mdc-generated-pages.md)，確認本地分頁、導航、modal 與歷史 API 契約。
 
 Metadata-driven collection page 的 HTML 版面與互動應以 repository 的
 `LaFeniceBackend/code_templates/metadata_collection_page.html` 為基準；history page
@@ -394,93 +396,9 @@ tenant 的帳號管理授權給自訂 App Shell role，先讀
 
 history API 只開放查詢。Generated history handler 依 collection/field access 過濾 `metadata.columns`、`changes` 與 `written_fields`；若自訂 history handler，必須維持相同規則，不得直接暴露 raw `original_data` / `payload` / `data_after` 快照。
 
-範本：
+自訂前先讀回部署目前產生的 history API/page 最新版本，以該版本為基線。不要另建直接回傳 raw history collection 的 `ApiController.get()` handler：它不等同於生成器的欄位權限、`changes`、reference 顯示值及 master context 處理。
 
-```python
-from typing import Any
-
-from services.api_controller import ApiController
-
-COLLECTION_KEY = "orders"
-HISTORY_COLLECTION = f"{COLLECTION_KEY}_history"
-EDITOR_ROLES = {"admin", "ai"}
-
-history_controller = ApiController(
-    collection_name=HISTORY_COLLECTION,
-    history_collection_name=f"{HISTORY_COLLECTION}_audit",
-)
-
-def _allowed(roles: list[str]) -> bool:
-    actual = {str(role).strip().lower() for role in roles}
-    return not EDITOR_ROLES.isdisjoint(actual)
-
-def handle(
-    *,
-    method: str,
-    query_params: dict[str, Any],
-    resource_id: str | None,
-    payload: dict[str, Any],
-    header: dict[str, str],
-    uid: str | None,
-    roles: list[str],
-) -> tuple[int, dict[str, Any]]:
-    if method != "GET":
-        return 405, {"error": {"code": "METHOD_NOT_ALLOWED", "message": "History API is read-only."}}
-    if not uid or not _allowed(roles):
-        return 403, {"error": {"code": "HISTORY_FORBIDDEN", "message": "You do not have access to this history."}}
-
-    query = dict(query_params or {})
-    query.setdefault("sort", "created_at")
-    query.setdefault("direction", "desc")
-    query.setdefault("limit", "100")
-    status, body = history_controller.get(query, resource_id=resource_id)
-    body["history"] = {
-        "collection": COLLECTION_KEY,
-        "fields": ["operation", "document_id", "uid", "created_at_format", "original_data", "payload", "data_after"],
-    }
-    return status, body
-```
-
-可支援查詢：
-
-```http
-GET {ApiBase}/orders-api-history?document_id=<record_id>&sort=created_at&direction=desc&limit=100
-GET {ApiBase}/orders-api-history?operation=update
-GET {ApiBase}/orders-api-history?@gte.created_at=<epoch_ms>&@lte.created_at=<epoch_ms>
-```
-
-## 進階自訂歷史紀錄查詢網頁
-
-history HTML page 應使用 runtime context 與 Language Pack，並呼叫 `history_api` endpoint。建議在 HTML 加上：
-
-```html
-<meta name="history-api-endpoint" content="orders-api-history">
-<meta name="history-document-id-param" content="document_id">
-```
-
-頁面功能至少包含：
-
-- 列表欄位：時間、操作、資料 id、操作者 uid。
-- filter：`document_id`、`operation`、日期區間。
-- 明細檢視：格式化呈現 `original_data`、`payload`、`data_after` JSON。
-- 錯誤狀態：未登入顯示登入提示，`403` 顯示無權限。
-- 語系：標題與欄位用 `languageText(key, fallback)`，不要只寫死中文。
-
-history page 的 API 呼叫範式：
-
-```js
-const endpoint = document.querySelector('meta[name="history-api-endpoint"]')?.content
-
-async function loadHistory() {
-  const params = new URLSearchParams({ sort: 'created_at', direction: 'desc', limit: '100' })
-  if (filters.documentId) params.set('document_id', filters.documentId)
-  if (filters.operation) params.set('operation', filters.operation)
-  const data = await apiRequest(`${endpoint}?${params}`)
-  renderRows(data.items || [])
-}
-```
-
-若從主資料頁開啟 history，可以用 `?document_id={record_id}` 傳入；history page 讀 `location.search` 後自動套用 filter。
+目前 history API/page 的查詢範例、回應契約與 UI 行為見 [references/mdc-generated-pages.md](references/mdc-generated-pages.md)。必要擴充應保留這些契約，且不要以舊的 raw snapshot JSON 頁面覆蓋現在的唯讀比較 modal。
 
 ## 驗證清單
 

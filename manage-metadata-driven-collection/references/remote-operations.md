@@ -122,6 +122,8 @@ POST {ApiBase}/collection-config/generate-code
 }
 ```
 
+目前生成頁面的行為與歷史 API 契約見 [MDC generated pages](../../develop-plugin-code/references/mdc-generated-pages.md)。Generate Code 使用部署端的當前樣板；更新本機 skills 不會更新遠端 backend 樣板或既有 Registry 模組。無 source access 時，以產碼後讀回的最新版本與實際 endpoint 測試確認支援能力，不要將此文件的新功能假設為所有舊部署都已具備。
+
 至少一個 flag 必須 true。省略 `generate` 在相容模式下會全部產生，但新工作不要依賴此行為。
 
 `data_management: true`：

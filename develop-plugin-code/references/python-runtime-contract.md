@@ -271,7 +271,7 @@ from mongo_access import (
 | --- | --- |
 | `create_mongo_client()` | Connect with deployment-owned configuration. Never pass a custom URI. |
 | `get_database(client)` | Select the deployment-owned database. Never pass a custom database name. |
-| `list_documents(db, collection, query_params, projection=None)` | Query with the same supported operators as `ApiController`; maximum runtime limit is 50,000, but plugins should set a much smaller bound. Applies required MDC tenant scope. |
+| `list_documents(db, collection, query_params, projection=None)` | Query with the same supported operators as `ApiController`; maximum runtime limit is 50,000. Custom bounded queries may use a smaller limit; generated MDC list/history pages use date/context filters and local pagination without sending `limit` or `offset`. Do not add an arbitrary cap to those page requests. Applies required MDC tenant scope. |
 | `aggregate_documents(db, collection, pipeline, hide_mongo_id=True)` | Run a fixed/bounded aggregation, prepend required MDC tenant match, and hide `_id` by default. Always include a practical `$limit`. |
 | `get_document(db, collection, document_id, projection=None)` | Read one document by business `id`, scoped for required MDC. |
 | `get_document_by_query(db, collection, query, projection=None)` | Read one document by a code-constructed query, scoped for required MDC. |
