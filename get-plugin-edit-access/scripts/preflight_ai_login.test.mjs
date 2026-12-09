@@ -4,7 +4,7 @@ import { generateKeyPairSync, privateDecrypt, constants } from 'node:crypto';
 import { main } from './preflight_ai_login.mjs';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-async function run({ mode = 'api-key', roles = ['admin'], status = 200, probeStatus = 200, env, retry = false, extraArgs = [], defaultMode = false, noProbe = false } = {}) {
+async function run({ mode = 'api-key', roles = ['admin'], status = 200, probeStatus = 200, env, credentials, retry = false, extraArgs = [], defaultMode = false, noProbe = false } = {}) {
   const requests = [], output = [];
   const originalFetch = globalThis.fetch, originalLog = console.log;
   let logins = 0;
@@ -32,7 +32,7 @@ async function run({ mode = 'api-key', roles = ['admin'], status = 200, probeSta
   };
   console.log = value => output.push(value);
   try {
-    const exitCode = await main(['--project-url', 'https://example.test/project', ...(defaultMode ? [] : ['--auth', mode]), ...(noProbe ? [] : ['--probe', '_code/modules']), ...extraArgs], env ?? { LAFENICE_API_KEY: 'test-api-key', LAFENICE_AI_ACCOUNT: 'test-account', LAFENICE_AI_PASSWORD: 'test-password' });
+    const exitCode = await main(['--project-url', 'https://example.test/project', ...(defaultMode ? [] : ['--auth', mode]), ...(noProbe ? [] : ['--probe', '_code/modules']), ...extraArgs], env ?? { LAFENICE_API_KEY: 'test-api-key', LAFENICE_AI_ACCOUNT: 'test-account', LAFENICE_AI_PASSWORD: 'test-password' }, credentials);
     const text = output.join('');
     for (const secret of ['test-api-key', 'test-password', 'test-access-token', 'test-account']) assert.ok(!text.includes(secret));
     return { exitCode, requests, result: JSON.parse(text), logins };
@@ -61,4 +61,41 @@ test('historical invocation defaults to ai login even with a Key present', async
 });
 test('invalid authentication mode is rejected before requests', async () => {
   await assert.rejects(() => main(['--project-url', 'https://example.test', '--auth', 'other'], {}), /--auth must be/);
+});
+
+test('prompt Key verifies identity and protected endpoint without environment setup', async () => {
+  const env = {};
+  const r = await run({ env, credentials: { apiKey: 'test-api-key' } });
+  assert.equal(r.exitCode, 0);
+  assert.equal(r.logins, 0);
+  assert.equal(r.result.auth_method, 'api-key');
+  assert.deepEqual(r.requests.map(x => x.path), ['/project/api/ping', '/project/api/auth-me', '/project/api/_code/modules']);
+  assert.deepEqual(env, {});
+});
+
+test('explicit prompt Key takes precedence over an environment Key', async () => {
+  const env = { LAFENICE_API_KEY: 'different-environment-key' };
+  const r = await run({ env, credentials: { apiKey: 'test-api-key' } });
+  assert.equal(r.exitCode, 0);
+  assert.equal(env.LAFENICE_API_KEY, 'different-environment-key');
+});
+
+test('rejected prompt Key stops without retrying an environment Key or password', async () => {
+  const r = await run({ status: 401, credentials: { apiKey: 'test-api-key' }, env: {
+    LAFENICE_API_KEY: 'different-environment-key', LAFENICE_AI_ACCOUNT: 'test-account', LAFENICE_AI_PASSWORD: 'test-password',
+  } });
+  assert.equal(r.exitCode, 1);
+  assert.deepEqual(r.requests.map(x => x.path), ['/project/api/ping', '/project/api/auth-me']);
+});
+
+test('prompt Key still fails when the protected endpoint denies access', async () => {
+  const r = await run({ env: {}, credentials: { apiKey: 'test-api-key' }, probeStatus: 403 });
+  assert.equal(r.exitCode, 1);
+  assert.equal(r.result.probes[0].status, 403);
+});
+
+test('empty explicit Key does not silently select an environment Key', async () => {
+  const r = await run({ credentials: { apiKey: '  ' } });
+  assert.equal(r.exitCode, 2);
+  assert.equal(r.requests.length, 0);
 });

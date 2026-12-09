@@ -11,12 +11,31 @@ description: Establish and verify production access for LaFenice product-plugin 
 
 Before remote plugin work, require the exact project URL and environment, plus either:
 
-- An authorized API Key supplied securely through `LAFENICE_API_KEY` (or a named environment variable).
+- An authorized API Key supplied by the user in the prompt, through a secure secret mechanism, or through `LAFENICE_API_KEY` (or a named environment variable).
 - A user account and password through `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD`; this login must verify that `/auth-me` includes `ai`. Admin-only or super-only password logins do not replace this existing AI login workflow.
 
 Use the method the user supplied or selected. API Key development does not require an additional account/password or an `ai` owner role: permissions come from the owner's current roles, Key status/expiry, tenant binding, and each endpoint's authorization. Verify `/auth-me` and the protected endpoints required by the task before proceeding. Do not infer write permission from a successful GET alone.
 
-If required connection information is unavailable, ask for the missing information and stop remote work. Use the exact supplied deployment URL; do not invent localhost, another environment, default credentials, or an inherited browser session. Offline source/documentation work does not require remote credentials. Never silently switch authentication methods after a failure.
+If required connection information is unavailable, ask for the missing information and stop remote work. A Key already supplied by the user for this target is available connection information; an unset environment variable does not make that Key missing. Use the exact supplied deployment URL; do not invent localhost, another environment, default credentials, or an inherited browser session. Offline source/documentation work does not require remote credentials. Never silently switch authentication methods after a failure.
+
+## Use an API Key already supplied in the prompt
+
+When the user supplies a Key for the requested target, Codex must select `--auth api-key` and use that Key for verification. Codex must not ask the user to provide the same Key again, configure `LAFENICE_API_KEY`, or open a Cloud environment settings screen merely because the variable is unset. The variable is an optional input mechanism, not a server requirement.
+
+Codex should pass the supplied Key directly to the helper's in-memory `credentials.apiKey` parameter in a JavaScript execution tool, or inject it through the execution tool's process-scoped environment facility. Codex may transfer the supplied Key as tool input for this authorized authentication; Codex must not echo it, embed it in a shell command or `node -e` argument, or save it in a file. Codex must keep the Key only in the active process and release its references when the task finishes.
+
+For a JavaScript execution tool, import the helper by its actual local file URL and call the following pattern. `apiKeyFromUser` denotes the Key supplied for this target and held in memory; it is not an environment variable or a request for another user action.
+
+```javascript
+const { main } = await import(preflightScriptFileUrl);
+const status = await main(
+  ['--project-url', targetProjectUrl, '--auth', 'api-key', '--probe', '_code/modules'],
+  {},
+  { apiKey: apiKeyFromUser },
+);
+```
+
+The helper gives the explicit Key precedence over environment variables and performs the same identity and protected-endpoint checks. Codex must stop on rejected authentication or permissions and report the observed status; Codex must not switch to another Key. If the available tools cannot accept the supplied Key without persisting it or putting it in shell arguments, Codex must explain that concrete tool limitation and request a supported credential transfer method, rather than claim the user has not supplied a Key. Codex must not claim verification succeeded until the helper or equivalent API checks actually succeed.
 
 ## Protect credentials and tokens
 

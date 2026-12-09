@@ -137,10 +137,12 @@ function normalizeProbe(value) {
   return endpoint;
 }
 
-export async function main(argv = process.argv.slice(2), env = process.env) {
+export async function main(argv = process.argv.slice(2), env = process.env, credentials = {}) {
   const options = parseArgs(argv);
   const apiKeyMode = options.authMode === "api-key";
-  const apiKey = apiKeyMode ? (env[options.apiKeyEnv] ?? "").trim() : "";
+  // A caller can supply a user-provided Key in memory without changing process.env.
+  // An explicit value takes precedence; never fall back to another Key after rejection.
+  const apiKey = apiKeyMode ? (credentials.apiKey ?? env[options.apiKeyEnv] ?? "").trim() : "";
   const account = apiKeyMode ? "" : (env[options.accountEnv] ?? "").trim();
   let password = apiKeyMode ? "" : env[options.passwordEnv] ?? "";
   if (apiKeyMode ? !apiKey : (!account || !password)) {

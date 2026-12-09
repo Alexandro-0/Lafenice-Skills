@@ -67,7 +67,7 @@ Codex 的本機探索位置、明確指定 skill 與安裝說明，參見 [OpenA
 | Plugin 範圍 | 名稱、版本、新建或修改、預期功能及可操作的環境。 |
 | 驗收條件 | 要完成的流程、使用角色、資料規則，以及希望停在哪個階段。 |
 
-API 登入與角色驗證由 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) 處理。可依執行環境以 process-scoped `LAFENICE_API_KEY` 或 `LAFENICE_AI_ACCOUNT` / `LAFENICE_AI_PASSWORD` 提供憑證；不要將密碼或 token 寫入需求文件、程式碼、公開 Issue 或封裝檔。
+API 登入與角色驗證由 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) 處理。客戶若已在 prompt 提供目標環境的 API Key，Codex 應在記憶體中使用該 Key，不能再要求客戶另外設定 `LAFENICE_API_KEY`。執行程序的 `LAFENICE_API_KEY` 環境變數仍是可選的輸入方式；帳密登入則使用 `LAFENICE_AI_ACCOUNT` / `LAFENICE_AI_PASSWORD`。Codex 不得回顯憑證，也不得將憑證寫入原始碼、shell 命令參數、檔案、日誌、公開 Issue 或封裝檔。
 
 API 型開發需要 Agent 能連線目標部署；有 UI 的驗收需要瀏覽器操作能力。Python / Node.js / PowerShell 等執行工具依各 skill 所用腳本準備，部署維護則另需對應 Docker 環境。實際前置條件以該 skill 為準。
 
