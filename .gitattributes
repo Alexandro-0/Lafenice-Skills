@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Preserve the exact bytes covered by the sample archive checksums.
+build-lafenice-plugin/assets/lafenice-status-example-1.0.0/** text eol=lf
+build-lafenice-plugin/assets/lafenice-status-example-1.0.0/payload/code_versions.json text eol=crlf

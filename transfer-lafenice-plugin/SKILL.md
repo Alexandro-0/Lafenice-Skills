@@ -17,7 +17,9 @@ For transfers, verify each environment separately and keep credentials separate.
 
 ## Read the package contract
 
-Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive, especially its self-contained import request contract and examples. Use `scripts/inspect_plugin_archive.py` for standard `.tar.gz` / `.tgz` archives without extracting them. This helper does not decrypt `.lfxplugin`; use the authorized target's read-only import preview to validate encrypted packages and report that local payload inspection was not performed.
+Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive, especially its self-contained import request contract and examples. Use `scripts/inspect_plugin_archive.py` for standard `.tar.gz` / `.tgz` archives without extracting them. Read the JSON `sha256` (compressed archive bytes), `counts`, `manifest_counts` and `warnings`. Exit 0 means inspection ran. Missing or partial checksums leave integrity unverified. Review count discrepancies and incomplete coverage before proceeding, even on exit 0. A digest mismatch fails inspection. Compare the archive hash with a trusted source when available.
+
+This helper does not decrypt `.lfxplugin`; use the authorized target's read-only import preview to validate encrypted packages and report that local payload inspection was not performed.
 
 ## Export workflow
 

@@ -1,6 +1,6 @@
 ---
 name: develop-plugin-code
-description: 在無法查看 LaFenice backend/frontend source code 的 production 環境中，依照自包含的 Python package、MongoDB helper、import restriction 與 HTML runtime contract，透過部署系統的 Code Registry API 建立、讀取、修改與測試同一 product plugin 的進階程式碼模組。Use when Codex must develop plugin Python handlers, iframe HTML pages, integrations, advanced MDC behavior, collection history APIs, or specialized pages using only the bundled runtime contracts and the deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
+description: 在無法查看 LaFenice backend/frontend source code 的 production 環境中，依照自包含的 Python package、MongoDB helper、import restriction 與 HTML runtime contract，透過部署系統的 Code Registry API 建立、讀取、修改與測試同一 product plugin 的進階程式碼模組。Use when Codex must develop plugin Python handlers, iframe HTML pages, shared JavaScript and CSS assets, integrations, advanced MDC behavior, collection history APIs, or specialized pages using only the bundled runtime contracts and the deployed URL. Require the exact project URL and an authorized API Key or role-ai account/password before development.
 ---
 
 # 開發 Plugin 程式碼
@@ -25,11 +25,12 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 ## 使用範疇
 
-用這個 skill 開發 LaFenice plugin 的 API 與 HTML code module。此情境假設 agent 無法查看 application repository、backend/frontend source、container、build 產物、deployment files 或資料庫；所有讀寫都必須經由使用者提供 URL 上的 LaFenice API 完成。
+用這個 skill 開發 LaFenice plugin 的 API、HTML 頁面及共用 JS／CSS 模組。此情境假設 agent 無法查看 application repository、backend/frontend source、container、build 產物、deployment files 或資料庫；所有讀寫都必須經由使用者提供 URL 上的 LaFenice API 完成。
 
 適用任務：
 
-- 讀取或修改 Code Registry 內既有 `py` / `html` module。
+- 讀取或修改 Code Registry 內既有 `py` / `html` / `js` / `css` module。
+- 建立或更新共用主題、樣式與前端腳本時，先讀[共用資源與快取驗證](references/shared-assets.md)。
 - 新增 plugin API handler、iframe HTML page，或更新它們的 Gateway endpoint。
 - 依照 metadata-driven collection 建立 CRUD API 與管理頁。
 - 寫入 collection/page 需要的 Language Pack 語系。

@@ -213,3 +213,7 @@ Include the relevant skill, LaFenice version, expected and actual behavior, and 
 ## Core native SEO / 核心原生 SEO
 
 [configure-public-pages-seo](configure-public-pages-seo/SKILL.md) configures existing HTML page bindings, publication, robots, Sitemap and Google setup using native Core APIs. No SEO Plugin or Worker is required. Probe deployed capabilities first; v1 supports fixed complete HTML, not dynamic iframe rendering. / 先探測核心能力，再設定與驗證；不可把設定完成當成 Google 已收錄。
+
+## Offline validation
+
+Run `python -X utf8 scripts/validate.py` from the repository root with Python 3.10+, PyYAML and Node.js 22+. It checks skill metadata, local Markdown links, file syntax, example archives and Python/Node tests. It also runs Codex quick_validate.py when installed under CODEX_HOME (default ~/.codex). No server credentials are needed.

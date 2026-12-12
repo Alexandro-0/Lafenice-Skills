@@ -39,14 +39,18 @@ def read_archive(path: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
             if not member.isfile():
                 continue
             name = safe_path(member.name)
+            if name in files:
+                raise ValueError(f"duplicate archive path: {name}")
             source = archive.extractfile(member)
             if source is not None:
                 files[name] = source.read()
     if "manifest.json" not in files:
         raise ValueError("manifest.json is missing")
     manifest = json.loads(files["manifest.json"].decode("utf-8"))
-    if manifest.get("schema_version") != 1:
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
         raise ValueError("unsupported manifest schema_version")
+    if not isinstance(manifest.get("warnings", []), list):
+        raise ValueError("manifest warnings must be an array")
     return files, manifest
 
 
@@ -66,10 +70,14 @@ def count_menu(nodes: Any) -> int:
 
 
 def verify_checksums(files: dict[str, bytes]) -> list[str]:
+    if "checksums.json" not in files:
+        return ["missing checksums.json: file integrity unverified"]
     checksums = json_value(files, "checksums.json", {})
     if not isinstance(checksums, dict):
         raise ValueError("checksums.json must contain an object")
     warnings: list[str] = []
+    for name in sorted(files.keys() - checksums.keys() - {"checksums.json"}):
+        warnings.append(f"missing checksum: {name}")
     for name, expected in checksums.items():
         if not isinstance(name, str) or not isinstance(expected, str):
             warnings.append("ignored a malformed checksum entry")
@@ -90,12 +98,27 @@ def inspect(path: Path) -> dict[str, Any]:
     counts: dict[str, int] = {}
     for section, filename in PAYLOAD_FILES.items():
         value = json_value(files, filename, [] if section != "gateway_routes" else {})
+        if not isinstance(value, dict if section == "gateway_routes" else list):
+            raise ValueError(f"invalid payload shape: {filename}")
         if section == "menu":
             counts[section] = count_menu(value)
         elif section == "gateway_routes" and isinstance(value, dict):
             counts[section] = sum(len(methods) for methods in value.values() if isinstance(methods, dict))
         else:
             counts[section] = len(value) if isinstance(value, list) else 0
+    declared = manifest.get("counts", {})
+    if not isinstance(declared, dict):
+        raise ValueError("manifest counts must be an object")
+    for section, actual in counts.items():
+        # Standard v1 exports count modules, not individual versions.
+        if section == "code_versions" and section not in declared:
+            continue
+        if section not in declared:
+            warnings.append(f"missing manifest count: {section}")
+        elif type(declared[section]) is not int or declared[section] != actual:
+            warnings.append(f"count mismatch: {section} expected {declared[section]!r}, actual {actual}")
+    for section in sorted(declared.keys() - counts.keys()):
+        warnings.append(f"unknown manifest count: {section}")
     modules = json_value(files, PAYLOAD_FILES["code"], [])
     versions = json_value(files, PAYLOAD_FILES["code_versions"], [])
     module_keys = {
@@ -110,8 +133,13 @@ def inspect(path: Path) -> dict[str, Any]:
         warnings.append(f"code module has no version payload: {module_key}")
     for module_key in sorted(version_keys - module_keys):
         warnings.append(f"code version has no module payload: {module_key}")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
     return {
         "archive": path.name,
+        "sha256": digest.hexdigest(),
         "plugin": manifest.get("plugin", {}),
         "schema_version": manifest.get("schema_version"),
         "counts": counts,
@@ -134,7 +162,7 @@ def main() -> int:
             result.pop("files", None)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
-    except (OSError, tarfile.TarError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, EOFError, tarfile.TarError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"archive": args.archive.name, "error": str(exc)}, ensure_ascii=False))
         return 1
 
