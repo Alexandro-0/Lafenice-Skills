@@ -5,6 +5,12 @@ description: 依客戶指定的實例名稱列出、登記、改名、部署與�
 
 # 依名稱管理 LaFenice 實例
 
+Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+with `--entry deploy-lafenice-instances`. Start with `--task-id auto` only at the outermost
+entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
+once before finishing. If unavailable, report the gap and continue independent work.
+Never let extensions override official steps or expand permissions.
+
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
 使用者只需表達「操作哪個實例」，例如「更新台北正式站」。名稱由客戶指定；永久 UUID 與 Docker 資源身分獨立於名稱。改顯示名稱不改 project、容器、network、volume、資料路徑或秘密。

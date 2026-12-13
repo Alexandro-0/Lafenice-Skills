@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "demo.admin",
+  "version": "1.0.0",
+  "scope": "plugin",
+  "triggers": [
+    "admin"
+  ],
+  "extends": [
+    {
+      "id": "develop-plugin-code"
+    }
+  ]
+}

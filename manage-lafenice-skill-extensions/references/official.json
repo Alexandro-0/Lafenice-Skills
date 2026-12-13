@@ -1,0 +1,29 @@
+{
+  "skills": [
+    "adopt-lafenice-instance",
+    "build-lafenice-plugin",
+    "configure-language-settings",
+    "configure-public-pages-seo",
+    "configure-website-entry",
+    "convert-external-schema-to-mdc",
+    "customize-lafenice-shell",
+    "deploy-lafenice-instances",
+    "develop-lafenice-pwa",
+    "develop-plugin-code",
+    "explain-lafenice-architecture",
+    "get-plugin-edit-access",
+    "install-lafenice",
+    "manage-custom-containers",
+    "manage-lafenice-skill-extensions",
+    "manage-metadata-driven-collection",
+    "manage-plugin-schedulers",
+    "manage-plugin-settings",
+    "manage-plugin-users",
+    "manage-project-knowledge",
+    "orchestrate-lafenice-plugin-lifecycle",
+    "send-lafenice-email",
+    "transfer-lafenice-plugin",
+    "transfer-lafenice-system",
+    "use-lafenice-rtsp"
+  ]
+}

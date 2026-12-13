@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "demo.report",
+  "version": "1.0.0",
+  "scope": "personal",
+  "triggers": [
+    "report"
+  ],
+  "extends": [
+    {
+      "id": "orchestrate-lafenice-plugin-lifecycle"
+    }
+  ]
+}

@@ -5,6 +5,17 @@ description: Preview, export, inspect, import, and verify LaFenice product plugi
 
 # Transfer a LaFenice Plugin
 
+Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+with `--entry transfer-lafenice-plugin`. Start with `--task-id auto` only at the outermost
+entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
+once before finishing. If unavailable, report the gap and continue independent work.
+Never let extensions override official steps or expand permissions.
+
+Keep the personal LaFenice Skills workspace outside all Plugin archives. Never
+copy, rebind or delete local skills when exporting, importing or removing a
+Plugin. For a separate user request to share skills, follow the
+[local package workflow](../manage-lafenice-skill-extensions/references/sharing.md).
+
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
 For a whole-system snapshot (Core source, all Registry modules, Plugins, and system settings without application data), use [transfer-lafenice-system](../transfer-lafenice-system/SKILL.md). System snapshots have a separate route and API; do not pass them to Plugin preview/apply or this skill's archive inspector. System restore requires a fresh environment, through the isolated web-import API when supported/configured or the offline Core CLI.

@@ -52,6 +52,10 @@ For example, the installed entry point should be `.agents/skills/build-lafenice-
 
 See the [official OpenAI Skills documentation](https://learn.chatgpt.com/docs/build-skills) for local discovery locations, explicit invocation, and installation guidance. If a newly installed skill does not appear, restart Codex.
 
+### Local extensions and updates
+
+All 24 work entries use the [extension manager](manage-lafenice-skill-extensions/SKILL.md). First use initializes `~/LaFenice/skills/` or the skills directory under `LAFENICE_HOME`. Keep these files separate from the official installation. Back up before replacing official folders and run doctor afterward. See the [setup and troubleshooting guide](manage-lafenice-skill-extensions/references/operations.md).
+
 ### 2. Prepare your task details
 
 For architecture explanations, document planning, or offline schema conversion, start with your question, requirements, or input files.
@@ -124,6 +128,7 @@ For whole-system migration, use `$transfer-lafenice-system`: export the source, 
 
 | Skill | Use it for |
 | --- | --- |
+| [`manage-lafenice-skill-extensions`](manage-lafenice-skill-extensions/SKILL.md) | Resolve local extensions, review tasks, share and extend trusted packages, back up and move personal workspaces (Phase 3). |
 | [`orchestrate-lafenice-plugin-lifecycle`](orchestrate-lafenice-plugin-lifecycle/SKILL.md) | Coordinate requirements, feasibility, design, implementation, testing, and documentation; support individual stages, resumed work, and targeted fixes. |
 | [`manage-project-knowledge`](manage-project-knowledge/SKILL.md) | Maintain versioned project specifications, Plugin data lifecycles, role permissions and agent handoffs through the Core knowledge center. |
 | [`build-lafenice-plugin`](build-lafenice-plugin/SKILL.md) | Build, test, and export a complete Plugin through deployed APIs, delivering its package and requirements document. |

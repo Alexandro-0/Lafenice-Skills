@@ -54,6 +54,10 @@ git clone https://github.com/Alexandro-0/Lafenice-Skills.git
 
 Codex 的本機探索位置、明確指定 skill 與安裝說明，參見 [OpenAI 官方 Skills 文件](https://learn.chatgpt.com/docs/build-skills)。若新安裝的 skill 未出現，可重新啟動 Codex。
 
+### 本機擴充與更新
+
+24 個工作入口共用 [Skills 管理與回顧流程](manage-lafenice-skill-extensions/SKILL.md)。首次執行會在 `~/LaFenice/skills/` 建立本機資料，或使用 `LAFENICE_HOME` 下的 skills。請保持資料與官方安裝位置分離。更新前先備份，覆蓋官方目錄後執行 doctor。詳見[快速開始、相容性及故障排除](manage-lafenice-skill-extensions/references/operations.md)。
+
 ### 2. 準備任務資訊
 
 純架構說明、文件規劃或離線 Schema 轉換，可以先提供問題、需求或輸入檔案。
@@ -125,6 +129,7 @@ Code Registry、MDC 與 MongoDB 的關係，以及 Core / Plugin 的分工。
 
 | Skill | 適用工作 |
 | --- | --- |
+| [`manage-lafenice-skill-extensions`](manage-lafenice-skill-extensions/SKILL.md) | 解析本機擴充、自動回顧、分享與再擴充套件、備份還原及搬家（第三階段）。 |
 | [`orchestrate-lafenice-plugin-lifecycle`](orchestrate-lafenice-plugin-lifecycle/SKILL.md) | 串接需求、可行性、設計、實作、測試與文件；支援單一階段、接續工作和局部修正。 |
 | [`manage-project-knowledge`](manage-project-knowledge/SKILL.md) | 維護專案需求與設計、Plugin 資料生命週期、角色權限與 agent 工作接續，透過 Core 文件中心保存版本。 |
 | [`build-lafenice-plugin`](build-lafenice-plugin/SKILL.md) | 透過已部署 API 完整建置、測試與匯出 Plugin，交付封裝和需求文件。 |
