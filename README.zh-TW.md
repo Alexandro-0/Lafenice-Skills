@@ -1,5 +1,7 @@
 # LaFenice Skills
 
+[官方 Skills 儲存庫](https://github.com/Alexandro-0/Lafenice-Skills)。平台與官方 Skills 都不應自動更新。兩者須分別取得本次明確授權，查詢及下載不含安裝。詳見[更新授權規則](manage-lafenice-skill-extensions/references/update-policy.md)。
+
 [English](README.md) | **繁體中文**
 
 讓 AI Agent 依照 LaFenice 的平台契約，協助你規劃、開發、測試與交付業務 Plugin。

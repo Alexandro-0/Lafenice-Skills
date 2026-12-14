@@ -76,6 +76,16 @@ class Release(unittest.TestCase):
         self.assertIn("general", content)
         self.assertIn("exception", content)
 
+    def test_update_consent(self):
+        for name in read(MANAGER / "references/official.json")["skills"]:
+            text = (ROOT / name / "SKILL.md").read_text(encoding="utf8")
+            self.assertIn("禁止自動更新", text)
+            self.assertIn("references/update-policy.md", text)
+        policy = (MANAGER / "references/update-policy.md").read_text(encoding="utf8")
+        self.assertIn("https://github.com/Alexandro-0/Lafenice-Skills", policy)
+        review = (MANAGER / "references/review.md").read_text(encoding="utf8")
+        self.assertIn("禁止保存或沿用任何更新授權", review)
+
     def test_T16_entries(self):
         with self.assertRaises(Problem):
             clean(LIFECYCLE + "-private")

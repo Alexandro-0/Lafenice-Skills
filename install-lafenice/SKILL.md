@@ -1,9 +1,11 @@
 ---
 name: install-lafenice
-description: 下載公開 Google Drive 中更新時間最新的 LaFenice ZIP，依客戶指定名稱安裝或更新實例，透過固定索引找回正式 env 與資料，合併新版設定並備份驗證。適用於 LaFenice 平台下載、安裝與升級，不是安裝 AI skills 或匯入業務 Plugin。
+description: 僅於使用者明確要求下載、安裝或升級 LaFenice 平台時使用。依指定範圍取得平台 ZIP、定位實例及備份驗證。不得因 Plugin 開發、故障排查或官方 Skills 更新自動啟動。
 ---
 
 # 下載、安裝與更新 LaFenice
+
+**禁止自動更新。** LaFenice 平台與官方 Skills 各自需要使用者在本次任務明確指定操作及對象。未獲授權不得主動查新、下載、安裝或升級；查詢不含下載，下載不含安裝。依[更新授權規則](../manage-lafenice-skill-extensions/references/update-policy.md)判斷。
 
 Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
 for `install-lafenice` using built-in file access only. Reuse the outer scope
@@ -16,7 +18,7 @@ cannot be safely verified with existing capabilities, report only that gap.
 
 ## 判斷目標與安裝狀態
 
-安裝或更新前先讀 [依名稱管理實例](../deploy-lafenice-instances/SKILL.md) 與其 [索引契約](../deploy-lafenice-instances/references/instance-registry.md)。每次從 OS 使用者固定位置讀索引，再按客戶名稱／ID 找 manifest，不依賴前次對話或目前目錄。共用 skill/reference 缺失時先補齊來源，不臆造索引格式或回退到任意 .env。只下載 ZIP 時不建立實例紀錄。
+安裝或更新前先讀 [依名稱管理實例](../deploy-lafenice-instances/SKILL.md) 與其 [索引契約](../deploy-lafenice-instances/references/instance-registry.md)。每次從 OS 使用者固定位置讀索引，再按客戶名稱／ID 找 manifest，不依賴前次對話或目前目錄。共用 skill/reference 缺失時只報告缺件，不自動下載或補裝，不臆造索引格式或回退到任意 .env。只下載 ZIP 時不建立實例紀錄。
 
 新實例取得客戶自訂名稱，檢查重名並建立永久 UUID；客戶名稱不直接作為 Docker 名稱。更新沿用 manifest 指定的正式 env、release、Docker 目標與掛載。索引空白／失效不能當成初裝；先走既有安裝納管或復原。名稱不明時讓客戶選實例，目標已明確就不重問每一個路徑。
 

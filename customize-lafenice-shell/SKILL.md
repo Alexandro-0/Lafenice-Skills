@@ -5,6 +5,8 @@ description: 透過 LaFenice Code Registry 自訂或修改頂欄、側邊欄 HTM
 
 # 自訂 LaFenice 頂欄與側邊欄
 
+**禁止自動更新。** LaFenice 平台與官方 Skills 各自需要使用者在本次任務明確指定操作及對象。未獲授權不得主動查新、下載、安裝或升級；查詢不含下載，下載不含安裝。依[更新授權規則](../manage-lafenice-skill-extensions/references/update-policy.md)判斷。
+
 Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
 for `customize-lafenice-shell` using built-in file access only. Reuse the outer scope
 and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.

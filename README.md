@@ -1,5 +1,7 @@
 # LaFenice Skills
 
+[Official Skills repository](https://github.com/Alexandro-0/Lafenice-Skills). Platform and official Skills updates each require an explicit request for that target in the current task. Checking or downloading does not authorize installation. See the [update policy](manage-lafenice-skill-extensions/references/update-policy.md).
+
 **English** | [繁體中文](README.zh-TW.md)
 
 Help AI agents plan, develop, test, and deliver business Plugins using LaFenice's platform contracts.

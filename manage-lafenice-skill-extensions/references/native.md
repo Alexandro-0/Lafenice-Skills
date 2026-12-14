@@ -2,6 +2,8 @@
 
 ## 使用與更新
 
+只有使用者本次明確要求安裝或更新官方 Skills 時才取用[官方儲存庫](https://github.com/Alexandro-0/Lafenice-Skills)。日常載入、健康檢查與回顧只讀取本機版本。依[更新授權規則](update-policy.md)區分平台及 Skills。
+
 將官方清單 [official.json](official.json) 的資料夾同層放在 Agent 的 Skills 位置，例如 Codex 的 ~/.agents/skills/。直接提出任務即可。資料預設保存在 ~/LaFenice/skills/。切換工具時確認同一根目錄與讀寫權限。更新僅覆蓋官方目錄，避免碰到個人資料。舊版工具、測試與命令文件保留供維護者使用，不是客戶流程；不呼叫它們、不要求安裝執行環境。
 
 ## 載入與舊版接續

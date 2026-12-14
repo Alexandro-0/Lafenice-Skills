@@ -5,6 +5,8 @@ description: Discover and improve LaFenice skills with native file access. Use f
 
 # LaFenice 原生擴充
 
+**禁止自動更新。** LaFenice 平台與官方 Skills 各自需要使用者在本次任務明確指定操作及對象。未獲授權不得主動查新、下載、安裝或升級；查詢不含下載，下載不含安裝。依[更新授權規則](references/update-policy.md)判斷。
+
 **直接以 Agent 內建的檔案讀寫能力工作。** 不探測、不安裝、不呼叫外部執行環境、套件管理器、預檢腳本或 CLI。不要請使用者執行初始化指令。此規則適用於所有入口與回顧，即使舊文件附有命令範例。以 UTF-8 讀寫及讀回確認。內建檔案介面可依宿主使用系統原生讀寫操作。
 
 ## 開工時

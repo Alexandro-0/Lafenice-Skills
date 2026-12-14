@@ -5,6 +5,8 @@ description: 依客戶指定的實例名稱列出、登記、改名、部署與�
 
 # 依名稱管理 LaFenice 實例
 
+**禁止自動更新。** LaFenice 平台與官方 Skills 各自需要使用者在本次任務明確指定操作及對象。未獲授權不得主動查新、下載、安裝或升級；查詢不含下載，下載不含安裝。依[更新授權規則](../manage-lafenice-skill-extensions/references/update-policy.md)判斷。
+
 Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
 for `deploy-lafenice-instances` using built-in file access only. Reuse the outer scope
 and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
@@ -14,7 +16,7 @@ cannot be safely verified with existing capabilities, report only that gap.
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
-使用者只需表達「操作哪個實例」，例如「更新台北正式站」。名稱由客戶指定；永久 UUID 與 Docker 資源身分獨立於名稱。改顯示名稱不改 project、容器、network、volume、資料路徑或秘密。
+使用者須明確表達操作和目標，例如「更新台北正式站的 LaFenice 平台」。僅指定實例、授權維護或排查不含平台更新。名稱由客戶指定；永久 UUID 與 Docker 資源身分獨立於名稱。改顯示名稱不改 project、容器、network、volume、資料路徑或秘密。
 
 本 skill 是 agent 可使用一般檔案與 Docker 工具執行的流程，尚未提供 `lfx` CLI 或管理 daemon。不要宣稱只安裝 skill 就已建立索引或納管服務。每次實際登記後交付紀錄位置與核對結果。
 
@@ -28,7 +30,7 @@ cannot be safely verified with existing capabilities, report only that gap.
 - 只下載 ZIP：交給 [install-lafenice](../install-lafenice/SKILL.md)，不需要建立實例。
 - 索引不存在、損壞或路徑失效：走契約中的復原／既有安裝登記，不能把「查不到」視為初裝。
 
-每次變更前顯示摘要：客戶名稱與 ID、Docker 目標、目前與候選 release、正式 env 絕對路徑、資料來源及備份位置。目標明確且已授權時直接繼續，不反覆確認。缺目標時詢問實例名稱，不要求客戶重新提供每個技術路徑。
+每次變更前顯示摘要：客戶名稱與 ID、Docker 目標、目前與候選 release、正式 env 絕對路徑、資料來源及備份位置。僅在本次已明確授權的操作範圍內繼續，不反覆確認。缺目標時詢問實例名稱，不要求客戶重新提供每個技術路徑。
 
 ## 按任務執行
 
