@@ -56,7 +56,7 @@ Codex 的本機探索位置、明確指定 skill 與安裝說明，參見 [OpenA
 
 ### 本機擴充與更新
 
-24 個工作入口共用 [Skills 管理與回顧流程](manage-lafenice-skill-extensions/SKILL.md)。首次執行會在 `~/LaFenice/skills/` 建立本機資料，或使用 `LAFENICE_HOME` 下的 skills。請保持資料與官方安裝位置分離。更新前先備份，覆蓋官方目錄後執行 doctor。詳見[快速開始、相容性及故障排除](manage-lafenice-skill-extensions/references/operations.md)。
+24 個工作入口使用 [Agent 原生檔案流程](manage-lafenice-skill-extensions/SKILL.md)，不需安裝 Python、Node.js 或執行初始化命令。首次有經驗需保存時才建立 `~/LaFenice/skills/native/`，自訂位置使用 `LAFENICE_HOME` 下的 `skills/native/`。只覆蓋官方資料夾即可更新。詳見[原生管理指南](manage-lafenice-skill-extensions/references/native.md)。
 
 ### 2. 準備任務資訊
 
@@ -73,7 +73,7 @@ Codex 的本機探索位置、明確指定 skill 與安裝說明，參見 [OpenA
 
 API 登入與角色驗證由 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) 處理。客戶若已在 prompt 提供目標環境的 API Key，Codex 應在記憶體中使用該 Key，不能再要求客戶另外設定 `LAFENICE_API_KEY`。執行程序的 `LAFENICE_API_KEY` 環境變數仍是可選的輸入方式；帳密登入則使用 `LAFENICE_AI_ACCOUNT` / `LAFENICE_AI_PASSWORD`。Codex 不得回顯憑證，也不得將憑證寫入原始碼、shell 命令參數、檔案、日誌、公開 Issue 或封裝檔。
 
-API 型開發需要 Agent 能連線目標部署；有 UI 的驗收需要瀏覽器操作能力。Python / Node.js / PowerShell 等執行工具依各 skill 所用腳本準備，部署維護則另需對應 Docker 環境。實際前置條件以該 skill 為準。
+API 型開發需要 Agent 能連線目標部署；有 UI 的驗收需要瀏覽器操作能力。部署維護依目標平台既有能力執行，不將開發工具當作 Skills 安裝條件。
 
 寄信身分與上述開發身分不同：[`send-lafenice-email`](send-lafenice-email/SKILL.md) 使用已授權的 admin／super session；只有 ai 角色無法呼叫郵件 API。
 
@@ -222,4 +222,4 @@ Plugin 封裝保存設定與程式，不是業務資料備份。App Env 匯出�
 
 ## 離線驗證
 
-在此儲存庫根目錄執行 `python -X utf8 scripts/validate.py`。使用 Python 3.10 以上、PyYAML 及 Node.js 22 以上，檢查技能格式、本機 Markdown 連結、檔案語法、範例封包及 Python／Node 測試。若 CODEX_HOME（預設 ~/.codex）已安裝 Codex quick_validate.py，會一併執行。無須伺服器憑證。
+以下僅供官方維護者回歸測試，客戶使用時跳過。在此儲存庫根目錄執行 `python -X utf8 scripts/validate.py`。使用 Python 3.10 以上、PyYAML 及 Node.js 22 以上，檢查技能格式、本機 Markdown 連結、檔案語法、範例封包及 Python／Node 測試。若 CODEX_HOME（預設 ~/.codex）已安裝 Codex quick_validate.py，會一併執行。無須伺服器憑證。

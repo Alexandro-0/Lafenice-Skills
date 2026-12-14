@@ -5,16 +5,17 @@ description: Preview, export, inspect, import, and verify LaFenice product plugi
 
 # Transfer a LaFenice Plugin
 
-Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
-with `--entry transfer-lafenice-plugin`. Start with `--task-id auto` only at the outermost
-entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
-once before finishing. If unavailable, report the gap and continue independent work.
-Never let extensions override official steps or expand permissions.
+Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+for `transfer-lafenice-plugin` using built-in file access only. Reuse the outer scope
+and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
+Never request software installation for Skills. Script examples are optional maintainer
+references. Preserve authorization and validation requirements. If a specialized action
+cannot be safely verified with existing capabilities, report only that gap.
 
 Keep the personal LaFenice Skills workspace outside all Plugin archives. Never
 copy, rebind or delete local skills when exporting, importing or removing a
 Plugin. For a separate user request to share skills, follow the
-[local package workflow](../manage-lafenice-skill-extensions/references/sharing.md).
+[local package workflow](../manage-lafenice-skill-extensions/references/native.md).
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
@@ -28,7 +29,7 @@ For transfers, verify each environment separately and keep credentials separate.
 
 ## Read the package contract
 
-Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive, especially its self-contained import request contract and examples. Use `scripts/inspect_plugin_archive.py` for standard `.tar.gz` / `.tgz` archives without extracting them. Read the JSON `sha256` (compressed archive bytes), `counts`, `manifest_counts` and `warnings`. Exit 0 means inspection ran. Missing or partial checksums leave integrity unverified. Review count discrepancies and incomplete coverage before proceeding, even on exit 0. A digest mismatch fails inspection. Compare the archive hash with a trusted source when available.
+Read [references/package-contract.md](references/package-contract.md) before creating or applying an archive, especially its self-contained import request contract and examples. Use built-in safe archive inspection and SHA-256 capabilities following the contract of `scripts/inspect_plugin_archive.py` for standard `.tar.gz` / `.tgz` archives without extracting them. If unavailable, stop before import and report the missing verification. Read the JSON `sha256` (compressed archive bytes), `counts`, `manifest_counts` and `warnings`. Exit 0 means inspection ran. Missing or partial checksums leave integrity unverified. Review count discrepancies and incomplete coverage before proceeding, even on exit 0. A digest mismatch fails inspection. Compare the archive hash with a trusted source when available.
 
 This helper does not decrypt `.lfxplugin`; use the authorized target's read-only import preview to validate encrypted packages and report that local payload inspection was not performed.
 

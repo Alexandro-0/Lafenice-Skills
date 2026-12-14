@@ -5,11 +5,12 @@ description: Establish and verify production access for LaFenice product-plugin 
 
 # Get LaFenice Plugin Edit Access
 
-Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
-with `--entry get-plugin-edit-access`. Start with `--task-id auto` only at the outermost
-entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
-once before finishing. If unavailable, report the gap and continue independent work.
-Never let extensions override official steps or expand permissions.
+Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+for `get-plugin-edit-access` using built-in file access only. Reuse the outer scope
+and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
+Never request software installation for Skills. Script examples are optional maintainer
+references. Preserve authorization and validation requirements. If a specialized action
+cannot be safely verified with existing capabilities, report only that gap.
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
@@ -26,9 +27,9 @@ If required connection information is unavailable, ask for the missing informati
 
 ## Use an API Key already supplied in the prompt
 
-When the user supplies a Key for the requested target, Codex must select `--auth api-key` and use that Key for verification. Codex must not ask the user to provide the same Key again, configure `LAFENICE_API_KEY`, or open a Cloud environment settings screen merely because the variable is unset. The variable is an optional input mechanism, not a server requirement.
+When the user supplies a Key for the requested target, Codex must select API Key authentication and use that Key for verification. Codex must not ask the user to provide the same Key again, configure `LAFENICE_API_KEY`, or open a Cloud environment settings screen merely because the variable is unset. The variable is an optional input mechanism, not a server requirement.
 
-Codex should pass the supplied Key directly to the helper's in-memory `credentials.apiKey` parameter in a JavaScript execution tool, or inject it through the execution tool's process-scoped environment facility. Codex may transfer the supplied Key as tool input for this authorized authentication; Codex must not echo it, embed it in a shell command or `node -e` argument, or save it in a file. Codex must keep the Key only in the active process and release its references when the task finishes.
+Use the host's authorized in-memory request capability with the same origin, encryption, tracking and permission checks. If unavailable, pause only remote actions. For maintainers using an existing JavaScript helper, pass the supplied Key directly to the helper's in-memory `credentials.apiKey` parameter in a JavaScript execution tool, or inject it through the execution tool's process-scoped environment facility. Codex may transfer the supplied Key as tool input for this authorized authentication; Codex must not echo it, embed it in a shell command or `node -e` argument, or save it in a file. Codex must keep the Key only in the active process and release its references when the task finishes.
 
 For a JavaScript execution tool, import the helper by its actual local file URL and call the following pattern. `apiKeyFromUser` denotes the Key supplied for this target and held in memory; it is not an environment variable or a request for another user action.
 
@@ -69,7 +70,7 @@ When the user explicitly asks to repair a local TLS/reverse-proxy problem, first
 
 ## Normalize, authenticate, and preflight
 
-Run the dependency-free Node 18+ script `scripts/preflight_ai_login.mjs` with the user-provided production URL. Add `--probe` values for protected GET endpoints needed by the selected workflow, such as `collection-config`, `_code/modules`, `language-pack`, `access-control`, `scheduler`, `app-env`, `admin-roles`, or `plugin-export/candidates?section=code`.
+Use the Agent's native secure request interface for the supplied URL. Follow the complete protocol in `scripts/preflight_ai_login.mjs` without requiring its execution. The command examples below are maintainer references only. Probe protected GET endpoints needed by the selected workflow, such as `collection-config`, `_code/modules`, `language-pack`, `access-control`, `scheduler`, `app-env`, `admin-roles`, or `plugin-export/candidates?section=code`.
 
 ```powershell
 # LAFENICE_AI_ACCOUNT and LAFENICE_AI_PASSWORD are already populated by approved secure input.
@@ -139,4 +140,4 @@ Before handing off to another plugin skill, summarize without secrets:
 
 ## Validate script changes
 
-Run `node --test lfx_plugin_skills/get-plugin-edit-access/scripts/*.test.mjs` from the bundle parent directory. Tests mock HTTP responses and do not contact a deployment.
+Maintainer checks only. Run `node --test lfx_plugin_skills/get-plugin-edit-access/scripts/*.test.mjs` from the bundle parent directory. Tests mock HTTP responses and do not contact a deployment.

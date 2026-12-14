@@ -6,5 +6,5 @@ for exe in python3 python; do
         exit 0
     fi
 done
-printf '%s\n' '{"status":"error","code":"PYTHON_UNAVAILABLE","fix":"Install Python 3.10+ or expose it on PATH. Local extensions and reviews are unavailable."}'
+printf '%s\n' '{"status":"error","code":"PYTHON_UNAVAILABLE","fix":"Use the native file workflow in SKILL.md. No installation needed."}'
 exit 1

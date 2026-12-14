@@ -84,7 +84,9 @@ class Release(unittest.TestCase):
                                     if not p.parent.name.startswith(".")})
         for name in expected - {MANAGER.name}:
             text = (ROOT / name / "SKILL.md").read_text(encoding="utf8")
-            self.assertIn("--entry " + name, text)
+            self.assertIn("native extension workflow", text)
+            self.assertNotIn("--task-id auto", text)
+            self.assertIn("`" + name + "`", text)
             self.assertIn("references/review.md", text)
         for outer in (LIFECYCLE, ENTRY):
             task = self.cli("begin", "--task-id", "auto", "--entry", outer)["task_id"]
@@ -130,3 +132,10 @@ class Release(unittest.TestCase):
         self.assertEqual(self.cli("resolve", "--package", "demo")["explanation"]["reason"], "NO_TRIGGER")
         Path(backup["archive"]).write_bytes(b"damaged")
         self.assertEqual(self.cli("doctor")["backups"]["external"]["state"], "changed")
+    def test_native_workflow_without_runtimes(self):
+        for rel in ("SKILL.md", "references/native.md", "references/review.md", "references/operations.md"):
+            text = (MANAGER / rel).read_text(encoding="utf8")
+            for obsolete in ("extensions.py", "preflight.ps1", "preflight.sh", "--task-id", "Install Python"):
+                self.assertNotIn(obsolete, text)
+        for rel in ("scripts/preflight.sh", "scripts/preflight.ps1"):
+            self.assertNotIn("Install Python", (MANAGER / rel).read_text(encoding="utf8"))

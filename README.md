@@ -54,7 +54,7 @@ See the [official OpenAI Skills documentation](https://learn.chatgpt.com/docs/bu
 
 ### Local extensions and updates
 
-All 24 work entries use the [extension manager](manage-lafenice-skill-extensions/SKILL.md). First use initializes `~/LaFenice/skills/` or the skills directory under `LAFENICE_HOME`. Keep these files separate from the official installation. Back up before replacing official folders and run doctor afterward. See the [setup and troubleshooting guide](manage-lafenice-skill-extensions/references/operations.md).
+All 24 entries use [native file access](manage-lafenice-skill-extensions/SKILL.md). No runtime installation or initialization command is needed. Learned files go under `~/LaFenice/skills/native/` or `LAFENICE_HOME/skills/native/`. Replace only the official folders when updating. See [native management](manage-lafenice-skill-extensions/references/native.md).
 
 ### 2. Prepare your task details
 
@@ -71,7 +71,7 @@ To operate on a deployed system, prepare:
 
 [`get-plugin-edit-access`](get-plugin-edit-access/SKILL.md) handles API login and role verification. When the user has already supplied an API Key in the prompt for the target, Codex uses that Key in memory and must not require the user to set `LAFENICE_API_KEY` separately. Process-scoped `LAFENICE_API_KEY` remains an optional input; account/password login uses `LAFENICE_AI_ACCOUNT` and `LAFENICE_AI_PASSWORD`. Codex must not echo credentials or place them in source code, shell arguments, files, logs, public Issues, or packages.
 
-API-based development requires network access to the target deployment. UI acceptance testing requires browser control. Prepare Python, Node.js, or PowerShell as required by the scripts you use; deployment maintenance also requires the relevant Docker environment. Each skill defines its own prerequisites.
+API-based development requires network access to the target deployment. UI acceptance testing requires browser control. Use existing deployment capabilities. No local runtime installation is required for skills.
 
 Email delivery is an exception to the development identity above: [`send-lafenice-email`](send-lafenice-email/SKILL.md) uses an authorized admin/super session. An ai-only account cannot call the email APIs.
 
@@ -221,4 +221,4 @@ Include the relevant skill, LaFenice version, expected and actual behavior, and 
 
 ## Offline validation
 
-Run `python -X utf8 scripts/validate.py` from the repository root with Python 3.10+, PyYAML and Node.js 22+. It checks skill metadata, local Markdown links, file syntax, example archives and Python/Node tests. It also runs Codex quick_validate.py when installed under CODEX_HOME (default ~/.codex). No server credentials are needed.
+Maintainer regression checks only. Run `python -X utf8 scripts/validate.py` from the repository root with Python 3.10+, PyYAML and Node.js 22+. It checks skill metadata, local Markdown links, file syntax, example archives and Python/Node tests. It also runs Codex quick_validate.py when installed under CODEX_HOME (default ~/.codex). No server credentials are needed.

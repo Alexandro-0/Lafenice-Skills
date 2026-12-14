@@ -5,11 +5,12 @@ description: 將使用者提供的外部資料格式或 schema 轉為 LaFenice m
 
 # 將外部資料結構轉為 MDC
 
-Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
-with `--entry convert-external-schema-to-mdc`. Start with `--task-id auto` only at the outermost
-entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
-once before finishing. If unavailable, report the gap and continue independent work.
-Never let extensions override official steps or expand permissions.
+Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+for `convert-external-schema-to-mdc` using built-in file access only. Reuse the outer scope
+and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
+Never request software installation for Skills. Script examples are optional maintainer
+references. Preserve authorization and validation requirements. If a specialized action
+cannot be safely verified with existing capabilities, report only that gap.
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
@@ -86,7 +87,7 @@ Never let extensions override official steps or expand permissions.
 
 先完成 best-effort draft，再把真正阻塞的問題合併成最少數量的問題。不得因一兩個模糊欄位停止整份轉換。
 
-只有在 plugin、access、所有低信心 type/relation/file decisions 與 required migrations 已獲處理，而且每份 draft 通過 `manage-metadata-driven-collection/scripts/validate_mdc_config.py` 時，才設 `ready_for_mdc: true`。
+只有在 plugin、access、所有低信心 type/relation/file decisions 與 required migrations 已獲處理，而且每份 draft 依 `manage-metadata-driven-collection` 的建立或更新規則完成等效逐項檢查並留下依據 時，才設 `ready_for_mdc: true`。
 
 ## 交接到 MDC 建立流程
 

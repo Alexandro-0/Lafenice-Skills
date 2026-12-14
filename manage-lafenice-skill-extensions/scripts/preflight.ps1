@@ -14,5 +14,5 @@ foreach ($name in 'python.exe', 'python3.exe', 'py.exe') {
         exit 0
     }
 }
-Write-Output '{"status":"error","code":"PYTHON_UNAVAILABLE","fix":"Install Python 3.10+ or expose it on PATH. Local extensions and reviews are unavailable."}'
+Write-Output '{"status":"error","code":"PYTHON_UNAVAILABLE","fix":"Use the native file workflow in SKILL.md. No installation needed."}'
 exit 1

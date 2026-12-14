@@ -5,11 +5,12 @@ description: 在無 source-code access 的 production 環境中，透過 deploye
 
 # 管理 Metadata-driven Collection
 
-Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
-with `--entry manage-metadata-driven-collection`. Start with `--task-id auto` only at the outermost
-entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
-once before finishing. If unavailable, report the gap and continue independent work.
-Never let extensions override official steps or expand permissions.
+Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+for `manage-metadata-driven-collection` using built-in file access only. Reuse the outer scope
+and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
+Never request software installation for Skills. Script examples are optional maintainer
+references. Preserve authorization and validation requirements. If a specialized action
+cannot be safely verified with existing capabilities, report only that gap.
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 
@@ -33,7 +34,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 
 - 在草擬或檢查 config 前，完整閱讀 [references/collection-contract.md](references/collection-contract.md)。
 - 在執行遠端 create、edit、generate 或 delete 前，完整閱讀 [references/remote-operations.md](references/remote-operations.md)。
-- 在寫入前執行 `scripts/validate_mdc_config.py`；它是快速 preflight，deployed backend 仍是最終準則。
+- 寫入前依本文件與平台契約逐項檢查設定。可讀取 scripts/validate_mdc_config.py 的規則作為對照，不需執行。部署端仍為最終準則。
 - 若輸入是外部 JSON Schema、OpenAPI、DDL、ORM、CSV/JSON samples 或 legacy data dictionary，而不是已確認的 MDC config，先使用 `convert-external-schema-to-mdc` 產出 conversion package。只有 `ready_for_mdc: true` 或使用者已接受所有 blocking decisions 時，才進入本 skill 的遠端設計/寫入。
 
 ## 先把需求正規化
@@ -58,11 +59,7 @@ synchronization was unavailable. Do not create a project merely to run this skil
 1. 只查目標 key：`GET /collection-config/{key}`。若已存在，不要用 POST 猜測；回報衝突並確認使用者要編輯既有 config 或改 key。
 2. 建立完整 config。設定穩定的 `plugin`，避免跨 plugin 共用 generic identity。
 3. 檢查 reference/embedded target、file candidates、`ui.list` 欄位與 has-many pair 的名稱是否一致。
-4. 將非敏感 config 存到暫存 JSON，執行：
-
-   ```text
-   python scripts/validate_mdc_config.py <config.json> --mode create
-   ```
+4. 依建立規則直接核對完整 JSON、名稱、欄位型別、必要值、索引、關聯與 UI 引用。若必要檢查無法完成，停在草稿。
 
 5. `POST /collection-config`，讀回 `item`，確認 normalized config、`version: 1`、plugin 與 endpoints。
 6. 只有使用者需要 runtime API/page 時才 Generate Code；使用明確 generation flags。
@@ -76,11 +73,7 @@ PATCH 是完整 replacement，不是 partial patch：
 2. 複製 item，只套用使用者要求的最小 semantic diff。保留 `key`、最新 `version` 與所有未知但合法欄位。
 3. 同步修正受影響的 `ui.list.title_field`、`ui.list.columns`、relation、reference/embedded source 與 i18n keys。
 4. 顯示或自行審核 before/after diff。不得把缺省欄位誤當刪除指示。
-5. 執行：
-
-   ```text
-   python scripts/validate_mdc_config.py <updated-config.json> --mode update
-   ```
+5. 依更新規則核對完整 JSON 與既有 key、version、保留欄位及異動範圍。未能確認前不送出。
 
 6. `PATCH /collection-config/{key}` 送完整 config，讀回確認 version 只增加 1 且目標 diff 已生效。
 7. 若回 `COLLECTION_CONFIG_VERSION_CONFLICT`，重新 GET 最新 item、重新套用同一 semantic diff、再驗證與 PATCH；不要重送 stale payload。

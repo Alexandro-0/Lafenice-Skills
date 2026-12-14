@@ -5,11 +5,12 @@ description: Manage custom Docker containers in an existing LaFenice instance. U
 
 # 管理 LaFenice 自訂容器
 
-Follow the [local extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
-with `--entry manage-custom-containers`. Start with `--task-id auto` only at the outermost
-entry, reuse its ID for nested calls, and run [review](../manage-lafenice-skill-extensions/references/review.md)
-once before finishing. If unavailable, report the gap and continue independent work.
-Never let extensions override official steps or expand permissions.
+Follow the [native extension workflow](../manage-lafenice-skill-extensions/SKILL.md)
+for `manage-custom-containers` using built-in file access only. Reuse the outer scope
+and perform [review](../manage-lafenice-skill-extensions/references/review.md) once at completion.
+Never request software installation for Skills. Script examples are optional maintainer
+references. Preserve authorization and validation requirements. If a specialized action
+cannot be safely verified with existing capabilities, report only that gap.
 
 涉及文字檔案、shell 管線或 API 寫入時，先讀[UTF-8 文字契約](../get-plugin-edit-access/references/utf8-text-contract.md)；寫入後讀回比對原文，不能只以 HTTP 成功判定中文完整。
 

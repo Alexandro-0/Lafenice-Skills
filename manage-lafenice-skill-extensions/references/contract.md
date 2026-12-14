@@ -1,4 +1,6 @@
-# 本機操作契約 v1
+# 舊版維護工具參考（僅供維護者）
+
+客戶與 Agent 使用[原生管理](native.md)及[原生回顧](review.md)。下文僅供舊 CLI 相容性測試，禁止在一般任務中執行或要求安裝工具。
 
 在管理 Skill 目錄執行 `python -B -X utf8 scripts/extensions.py ACTION`。所有路徑以目前 OS 帳戶為準。CLI 正常輸出一行 UTF-8 JSON，status=ok、結束碼 0，或 status=error、code、detail、結束碼 1。參數語法錯誤由 argparse 回報，結束碼 2。task_id 原樣回傳，供呼叫端關聯。
 
@@ -12,7 +14,7 @@
 | resolve | 唯讀掃描，回傳 selected、excluded、errors 與 plugin_key |
 | begin | 加上首次初始化及更新索引的 resolve。傳 --task-id auto 開啟可回顧任務，省略 ID 僅供舊版探索 |
 
-任務結案、驗證、提交、歷史及回復見[回顧流程](review.md)。未知 Plugin 在唯讀查詢時不建立綁定。帶任務 ID 的 begin 將明確名稱映射成本機專屬鍵，保存在 history/ledger.json，不會在平台建立 Plugin。
+未知 Plugin 在唯讀查詢時不建立綁定。帶任務 ID 的 begin 將明確名稱映射成本機專屬鍵，保存在 history/ledger.json，不會在平台建立 Plugin。
 
 探索順序為 `--home ROOT`、`LAFENICE_HOME`、`~/.lafenice/skills-location.json`、`~/LaFenice`。ROOT 必須為絕對父目錄，工具再附加 skills。明示路徑不保存至定位檔，除非執行 bind。已知位置不一致時先核對兩份資料，必要時更正環境變數再綁定。若定位檔和環境變數一起遺失，請在 begin 前用 locate --home 指定舊位置並重新綁定。此版本不全盤搜尋、不自動搬家。
 

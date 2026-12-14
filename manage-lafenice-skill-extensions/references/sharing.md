@@ -1,4 +1,6 @@
-# 分享、安裝與個人移轉
+# 舊版維護工具參考（僅供維護者）
+
+客戶與 Agent 使用[原生管理](native.md)及[原生回顧](review.md)。下文僅供舊 CLI 相容性測試，禁止在一般任務中執行或要求安裝工具。
 
 在管理 Skill 目錄執行 `python -B -X utf8 scripts/extensions.py` 加上下列參數。先讀[文字契約](../../get-plugin-edit-access/references/utf8-text-contract.md)。範例 ID、路徑、版本與雜湊要改成實際值。所有操作都在本機，不會自動傳送檔案、下載父項或執行匯入腳本。
 
